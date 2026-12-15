@@ -359,20 +359,88 @@ if (btnNuevoMensaje) {
 }
 
 // ==========================================
-// 5. BANNER DE COOKIES
+// 5. GESTIÓN PROFESIONAL DE COOKIES
 // ==========================================
+const COOKIE_STORAGE_KEY = 'sueldo_sv_cookie_consent';
 const cookieBanner = document.getElementById('cookie-banner');
+const cookieSettingsPanel = document.getElementById('cookie-settings-panel');
+const cookieMainActions = document.getElementById('cookie-main-actions');
 const btnAcceptCookies = document.getElementById('btn-accept-cookies');
+const btnRejectCookies = document.getElementById('btn-reject-cookies');
+const btnToggleCookieSettings = document.getElementById('btn-toggle-cookie-settings');
+const btnSaveCookiePrefs = document.getElementById('btn-save-cookie-prefs');
+const toggleCookiesAds = document.getElementById('toggle-cookies-ads');
 
-if (cookieBanner && btnAcceptCookies) {
-    if (!localStorage.getItem('cookiesAccepted')) {
-        setTimeout(() => {
-            cookieBanner.classList.remove('translate-y-full');
-        }, 600);
+function mostrarBannerCookies(mostrarConfig = false) {
+    if (!cookieBanner) return;
+
+    if (mostrarConfig && cookieSettingsPanel && cookieMainActions) {
+        cookieSettingsPanel.classList.remove('hidden');
+        cookieMainActions.classList.add('hidden');
+        if (btnToggleCookieSettings) btnToggleCookieSettings.textContent = 'Ocultar configuración';
     }
 
-    btnAcceptCookies.addEventListener('click', () => {
-        localStorage.setItem('cookiesAccepted', 'true');
-        cookieBanner.classList.add('translate-y-full');
-    });
+    cookieBanner.classList.remove('translate-y-8', 'opacity-0', 'pointer-events-none');
+    cookieBanner.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+}
+
+function ocultarBannerCookies() {
+    if (!cookieBanner) return;
+    cookieBanner.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+    cookieBanner.classList.add('translate-y-8', 'opacity-0', 'pointer-events-none');
+}
+
+function guardarConsentimientoCookies(aceptaPublicidad) {
+    const preferencias = {
+        essential: true,
+        ads: Boolean(aceptaPublicidad),
+        updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem(COOKIE_STORAGE_KEY, JSON.stringify(preferencias));
+    ocultarBannerCookies();
+}
+
+// Permite reabrir el panel desde el enlace del footer
+function abrirPreferenciasCookies() {
+    const guardado = localStorage.getItem(COOKIE_STORAGE_KEY);
+    if (guardado && toggleCookiesAds) {
+        try {
+            const prefs = JSON.parse(guardado);
+            toggleCookiesAds.checked = Boolean(prefs.ads);
+        } catch (_) {
+            toggleCookiesAds.checked = true;
+        }
+    }
+    mostrarBannerCookies(true);
+}
+
+if (cookieBanner) {
+    // Mostrar automáticamente solo en la primera visita
+    if (!localStorage.getItem(COOKIE_STORAGE_KEY)) {
+        setTimeout(() => mostrarBannerCookies(false), 700);
+    }
+
+    if (btnAcceptCookies) {
+        btnAcceptCookies.addEventListener('click', () => guardarConsentimientoCookies(true));
+    }
+
+    if (btnRejectCookies) {
+        btnRejectCookies.addEventListener('click', () => guardarConsentimientoCookies(false));
+    }
+
+    if (btnToggleCookieSettings && cookieSettingsPanel && cookieMainActions) {
+        btnToggleCookieSettings.addEventListener('click', () => {
+            const estaOculto = cookieSettingsPanel.classList.toggle('hidden');
+            cookieMainActions.classList.toggle('hidden', !estaOculto);
+            btnToggleCookieSettings.textContent = estaOculto
+                ? 'Personalizar preferencias'
+                : 'Volver a opciones rápidas';
+        });
+    }
+
+    if (btnSaveCookiePrefs && toggleCookiesAds) {
+        btnSaveCookiePrefs.addEventListener('click', () => {
+            guardarConsentimientoCookies(toggleCookiesAds.checked);
+        });
+    }
 }
