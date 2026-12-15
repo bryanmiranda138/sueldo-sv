@@ -1,0 +1,55 @@
+{
+    "name": "Sueldo-SV | Calculadora Salarial El Salvador",
+    "short_name": "Sueldo-SV",
+    "description": "Calculadora exacta de salario líquido, cálculo inverso, descuentos de ley (ISSS, AFP, Renta), horas extras, aguinaldo y vacaciones en El Salvador.",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#0f172a",
+    "theme_color": "#2563eb",
+    "lang": "es-SV",
+    "categories": [
+        "finance",
+        "utilities",
+        "productivity"
+    ],
+    "icons": [
+        {
+            "src": "/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Cálculo Salarial",
+            "short_name": "Calcular",
+            "url": "/#calculadora",
+            "icons": [
+                {
+                    "src": "/icon-192.png",
+                    "sizes": "192x192"
+                }
+            ]
+        },
+        {
+            "name": "Leyes Laborales (SV)",
+            "short_name": "Leyes",
+            "url": "/#leyes",
+            "icons": [
+                {
+                    "src": "/icon-192.png",
+                    "sizes": "192x192"
+                }
+            ]
+        }
+    ]
+}

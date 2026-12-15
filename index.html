@@ -8,9 +8,9 @@
     <title>Sueldo-SV | Calculadora de Salario y Planilla de El Salvador</title>
 
     <meta name="description"
-        content="Calculadora exacta de salario líquido, descuentos de ley (ISSS, AFP, Renta), horas extras, aguinaldo y vacaciones según el Código de Trabajo de El Salvador.">
+        content="Calculadora exacta de salario líquido y cálculo inverso (de líquido a bruto), descuentos de ley (ISSS, AFP, Renta), horas extras, aguinaldo y vacaciones en El Salvador.">
     <meta name="keywords"
-        content="calculadora de salario el salvador, sueldo sv, descuentos de ley el salvador, calcular isss afp renta, horas extras el salvador, aguinaldo, vacaciones, planilla el salvador">
+        content="calculadora de salario el salvador, sueldo sv, calcular salario bruto desde liquido el salvador, descuentos de ley el salvador, isss afp renta, horas extras, aguinaldo, vacaciones">
     <meta name="author" content="Ing. Bryan Andres Candelario Miranda">
     <meta name="robots" content="index, follow">
 
@@ -26,6 +26,15 @@
     <meta name="twitter:description" content="Calculadora gratuita de salarios, AFP, ISSS y Renta para El Salvador.">
 
     <link rel="icon" href="ico.png" type="image/png">
+
+    <!-- CONFIGURACIÓN PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Sueldo-SV">
+    <link rel="apple-touch-icon" href="icon-192.png">
 
     <script>
         if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -116,6 +125,12 @@
                     </div>
 
                     <div class="flex items-center gap-2">
+                        <!-- Botón Instalar PWA (visible solo si el dispositivo lo soporta) -->
+                        <button id="btn-instalar-pwa" type="button"
+                            class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shadow-blue-500/20 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <i class="bi bi-download text-sm leading-none"></i>
+                            <span class="hidden sm:inline">Instalar App</span>
+                        </button>
                         <!-- Botón Tema Oscuro -->
                         <button id="theme-toggle" type="button" aria-label="Cambiar tema"
                             class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -203,11 +218,57 @@
                     </div>
 
                     <form id="calcForm" class="space-y-5">
+                        <!-- SELECTOR DE MODO DE CÁLCULO -->
                         <div>
-                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Salario
-                                Mensual Bruto ($)</label>
+                            <span
+                                class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                                Tipo de cálculo
+                            </span>
+                            <div
+                                class="grid grid-cols-2 gap-1 p-1 bg-slate-200/70 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700">
+                                <button type="button" id="modo-directo"
+                                    class="py-2 px-2 text-xs font-semibold rounded-md transition-all bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm">
+                                    Bruto → Líquido
+                                </button>
+                                <button type="button" id="modo-inverso"
+                                    class="py-2 px-2 text-xs font-medium rounded-md transition-all text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+                                    Líquido → Bruto
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- FRECUENCIA (SOLO VISIBLE EN MODO INVERSO) -->
+                        <div id="grupo-periodo-inverso" class="hidden">
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                El líquido deseado es
+                            </label>
+                            <div class="relative">
+                                <select id="periodoInverso"
+                                    class="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-sm">
+                                    <option value="mensual">Mensual</option>
+                                    <option value="quincenal">Quincenal</option>
+                                </select>
+                                <div
+                                    class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500 dark:text-slate-400">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label id="label-salario" for="salario"
+                                class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                Salario Mensual Bruto ($)
+                            </label>
                             <input type="number" id="salario" required min="1" step="0.01" placeholder="Ej. 405.00"
                                 class="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-sm">
+                            <p id="ayuda-salario" class="hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                                Calcularemos el salario bruto exacto que debes negociar para recibir ese monto libre de
+                                descuentos de ley.
+                            </p>
                         </div>
 
                         <div>
@@ -237,6 +298,84 @@
                             <input type="date" id="fechaInicio" required
                                 class="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-sm"
                                 style="color-scheme: light dark;">
+                        </div>
+
+                        <!-- SUMADOR DE HORAS EXTRAS TRABAJADAS (OPCIONAL) -->
+                        <div id="grupo-horas-extras"
+                            class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 overflow-hidden transition-colors">
+                            <button type="button" id="btn-toggle-he"
+                                class="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors focus:outline-none">
+                                <span
+                                    class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                    <i class="bi bi-clock-history text-blue-600 dark:text-blue-400 text-sm"></i>
+                                    Horas extras trabajadas (opcional)
+                                </span>
+                                <span class="flex items-center gap-2">
+                                    <span id="badge-he-activas"
+                                        class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">
+                                    </span>
+                                    <svg id="icono-toggle-he"
+                                        class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </span>
+                            </button>
+
+                            <div id="panel-horas-extras"
+                                class="hidden px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-700/80 space-y-3">
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                                    Ingresa las horas acumuladas en el mes. Se sumarán al ingreso gravado de ISSS, AFP y
+                                    Renta.
+                                </p>
+
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label for="cant_he_diurna"
+                                            class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                            Extra Diurna <span class="text-blue-600 dark:text-blue-400">(x2.00)</span>
+                                        </label>
+                                        <input type="number" id="cant_he_diurna" min="0" step="0.5" placeholder="0"
+                                            class="input-he w-full px-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+                                    </div>
+                                    <div>
+                                        <label for="cant_he_nocturna"
+                                            class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                            Extra Nocturna <span class="text-blue-600 dark:text-blue-400">(x2.25)</span>
+                                        </label>
+                                        <input type="number" id="cant_he_nocturna" min="0" step="0.5" placeholder="0"
+                                            class="input-he w-full px-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+                                    </div>
+                                    <div>
+                                        <label for="cant_he_libre_diurna"
+                                            class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                            Día Libre Diurna <span
+                                                class="text-indigo-600 dark:text-indigo-400">(x1.50)</span>
+                                        </label>
+                                        <input type="number" id="cant_he_libre_diurna" min="0" step="0.5"
+                                            placeholder="0"
+                                            class="input-he w-full px-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+                                    </div>
+                                    <div>
+                                        <label for="cant_he_libre_nocturna"
+                                            class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                            Día Libre Noct. <span
+                                                class="text-indigo-600 dark:text-indigo-400">(x1.75)</span>
+                                        </label>
+                                        <input type="number" id="cant_he_libre_nocturna" min="0" step="0.5"
+                                            placeholder="0"
+                                            class="input-he w-full px-3 py-1.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+                                    </div>
+                                </div>
+
+                                <div class="flex justify-end">
+                                    <button type="button" id="btn-limpiar-he"
+                                        class="text-[11px] font-semibold text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 transition-colors">
+                                        Limpiar horas
+                                    </button>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="pt-2 space-y-3">
@@ -293,11 +432,42 @@
                     </div>
 
                     <div
-                        class="flex items-center justify-between mb-6 border-b border-slate-200 dark:border-slate-700 pb-3 print:hidden">
-                        <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">Reporte
-                            Salarial</h2>
-                        <span
-                            class="bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 text-xs font-bold px-2.5 py-1 rounded-full">Calculado</span>
+                        class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 border-b border-slate-200 dark:border-slate-700 pb-4 print:hidden">
+                        <div class="flex items-center gap-2.5">
+                            <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
+                                Reporte Salarial</h2>
+                            <span
+                                class="bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 text-xs font-bold px-2.5 py-1 rounded-full">Calculado</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btn-copiar-resumen"
+                                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 transition-colors">
+                                <i class="bi bi-clipboard text-sm"></i>
+                                <span>Copiar resumen</span>
+                            </button>
+                            <button type="button" id="btn-compartir-whatsapp"
+                                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-500/20 transition-colors">
+                                <i class="bi bi-whatsapp text-sm"></i>
+                                <span>WhatsApp</span>
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <!-- RESUMEN CÁLCULO INVERSO (SOLO MODO INVERSO) -->
+                    <div id="resumen-inverso"
+                        class="hidden mb-6 p-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20 evitar-quiebre">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-100 block">
+                                    Salario Bruto Mensual Requerido
+                                </span>
+                                <p class="text-xs text-blue-100 mt-0.5" id="resumen-inverso-detalle"></p>
+                            </div>
+                            <span id="r_bruto_objetivo"
+                                class="text-2xl sm:text-3xl font-extrabold tracking-tight"></span>
+                        </div>
                     </div>
 
                     <div
@@ -378,6 +548,21 @@
                                     1.75</span>
                             </div>
                         </div>
+                        <!-- RESUMEN DE HORAS EXTRAS TRABAJADAS (VISIBLE SI > 0) -->
+                        <div id="resumen-he-trabajadas"
+                            class="hidden mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+                                <span
+                                    class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                    Horas Extras Acumuladas en el Mes
+                                </span>
+                                <span class="text-base font-extrabold text-emerald-600 dark:text-emerald-400"
+                                    id="r_total_he_desglose"></span>
+                            </div>
+                            <div id="lista-he-trabajadas"
+                                class="flex flex-wrap gap-2 text-xs text-slate-600 dark:text-slate-300">
+                            </div>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6 evitar-quiebre">
@@ -390,6 +575,16 @@
                                 <div class="flex justify-between items-center"><span
                                         class="text-slate-500 dark:text-slate-400">Salario Bruto:</span> <span
                                         class="font-semibold text-slate-800 dark:text-slate-100" id="r_bruto_m"></span>
+                                </div>
+                                <div id="fila_he_m"
+                                    class="hidden flex justify-between items-center text-blue-600 dark:text-blue-400">
+                                    <span>Horas Extras:</span>
+                                    <span class="font-semibold" id="r_he_m"></span>
+                                </div>
+                                <div id="fila_devengado_m"
+                                    class="hidden flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-1.5 font-semibold">
+                                    <span class="text-slate-700 dark:text-slate-200">Total Devengado:</span>
+                                    <span class="text-slate-900 dark:text-white" id="r_devengado_m"></span>
                                 </div>
                                 <div class="flex justify-between items-center text-rose-600 dark:text-rose-400"><span
                                         class="text-rose-500/80 dark:text-rose-400/80">ISSS (3%):</span> <span
@@ -424,6 +619,16 @@
                                         class="text-slate-500 dark:text-slate-400">Salario Bruto:</span> <span
                                         class="font-semibold text-slate-800 dark:text-slate-100" id="r_bruto_q"></span>
                                 </div>
+                                <div id="fila_he_q"
+                                    class="hidden flex justify-between items-center text-blue-600 dark:text-blue-400">
+                                    <span>Horas Extras <span class="text-[10px] text-slate-400">(÷2)</span>:</span>
+                                    <span class="font-semibold" id="r_he_q"></span>
+                                </div>
+                                <div id="fila_devengado_q"
+                                    class="hidden flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-1.5 font-semibold">
+                                    <span class="text-slate-700 dark:text-slate-200">Total Devengado:</span>
+                                    <span class="text-slate-900 dark:text-white" id="r_devengado_q"></span>
+                                </div>
                                 <div class="flex justify-between items-center text-rose-600 dark:text-rose-400"><span
                                         class="text-rose-500/80 dark:text-rose-400/80">ISSS:</span> <span
                                         class="font-medium" id="r_isss_q"></span></div>
@@ -443,6 +648,75 @@
                                     <span class="font-bold text-slate-700 dark:text-slate-200">Líquido Quincenal:</span>
                                     <span class="font-extrabold text-emerald-600 dark:text-emerald-400 text-lg"
                                         id="r_liquido_q"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- BARRA VISUAL PORCENTUAL DEL SALARIO -->
+                        <div id="bloque-distribucion"
+                            class="bg-white dark:bg-slate-800 p-5 rounded-xl border-2 border-slate-200 dark:border-slate-700 shadow-sm mb-6 print:shadow-none evitar-quiebre transition-colors">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-3">
+                                <h3
+                                    class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 text-sm sm:text-base">
+                                    <i class="bi bi-pie-chart-fill text-blue-600 dark:text-blue-400"></i>
+                                    Distribución de tu Salario Mensual
+                                </h3>
+                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400"
+                                    id="r_pct_resumen"></span>
+                            </div>
+
+                            <!-- Barra horizontal apilada -->
+                            <div
+                                class="w-full h-4 rounded-full overflow-hidden flex bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700">
+                                <div id="bar-liquido" style="width: 0%"
+                                    class="h-full bg-emerald-500 transition-all duration-700" title="Salario Líquido">
+                                </div>
+                                <div id="bar-afp" style="width: 0%"
+                                    class="h-full bg-indigo-500 transition-all duration-700" title="AFP"></div>
+                                <div id="bar-isss" style="width: 0%"
+                                    class="h-full bg-amber-500 transition-all duration-700" title="ISSS"></div>
+                                <div id="bar-renta" style="width: 0%"
+                                    class="h-full bg-rose-500 transition-all duration-700" title="Renta (ISR)"></div>
+                            </div>
+
+                            <!-- Leyenda porcentual -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs">
+                                <div
+                                    class="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700/70">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mt-1 flex-shrink-0"></span>
+                                    <div>
+                                        <span
+                                            class="block text-slate-500 dark:text-slate-400 font-medium">Líquido</span>
+                                        <span class="font-extrabold text-slate-800 dark:text-slate-100"
+                                            id="pct_liquido">0%</span>
+                                    </div>
+                                </div>
+                                <div
+                                    class="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700/70">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 mt-1 flex-shrink-0"></span>
+                                    <div>
+                                        <span class="block text-slate-500 dark:text-slate-400 font-medium">AFP</span>
+                                        <span class="font-extrabold text-slate-800 dark:text-slate-100"
+                                            id="pct_afp">0%</span>
+                                    </div>
+                                </div>
+                                <div
+                                    class="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700/70">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1 flex-shrink-0"></span>
+                                    <div>
+                                        <span class="block text-slate-500 dark:text-slate-400 font-medium">ISSS</span>
+                                        <span class="font-extrabold text-slate-800 dark:text-slate-100"
+                                            id="pct_isss">0%</span>
+                                    </div>
+                                </div>
+                                <div
+                                    class="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700/70">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 mt-1 flex-shrink-0"></span>
+                                    <div>
+                                        <span class="block text-slate-500 dark:text-slate-400 font-medium">Renta
+                                            (ISR)</span>
+                                        <span class="font-extrabold text-slate-800 dark:text-slate-100"
+                                            id="pct_renta">0%</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -763,7 +1037,8 @@
                     <p>Soy ex alumno y graduado de la <strong>Universidad de El Salvador (UES)</strong> en la carrera de
                         <strong>Ingeniería de Sistemas Informáticos</strong>. A lo largo de mi trayectoria profesional,
                         me he especializado en dos pilares críticos de la tecnología moderna: el <strong>Análisis de
-                            Datos</strong> y la <strong>Ciberseguridad</strong>.</p>
+                            Datos</strong> y la <strong>Ciberseguridad</strong>.
+                    </p>
 
                     <h3
                         class="text-lg font-bold text-slate-800 dark:text-slate-100 mt-8 mb-3 border-b border-slate-200 dark:border-slate-700 pb-2">
@@ -834,7 +1109,8 @@
                         class="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center gap-4 hover:border-green-500 transition-all cursor-pointer">
                         <div
                             class="p-3 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-lg">
-                            <i class="bi bi-whatsapp text-xl"></i></div>
+                            <i class="bi bi-whatsapp text-xl"></i>
+                        </div>
                         <div>
                             <span class="block text-xs font-semibold text-slate-400 uppercase">WhatsApp Directo</span>
                             <span class="text-sm font-bold text-slate-800 dark:text-slate-100">+503 7890-6377</span>
@@ -978,11 +1254,14 @@
             </div>
 
             <div class="text-xs text-slate-400 flex justify-center gap-3 mt-4 flex-wrap">
-                <button type="button" onclick="mostrarVista('privacidad')" class="hover:underline hover:text-blue-500">Política de Privacidad</button>
+                <button type="button" onclick="mostrarVista('privacidad')"
+                    class="hover:underline hover:text-blue-500">Política de Privacidad</button>
                 <span>•</span>
-                <button type="button" onclick="mostrarVista('contacto')" class="hover:underline hover:text-blue-500">Contacto</button>
+                <button type="button" onclick="mostrarVista('contacto')"
+                    class="hover:underline hover:text-blue-500">Contacto</button>
                 <span>•</span>
-                <button type="button" onclick="abrirPreferenciasCookies()" class="hover:underline hover:text-blue-500">Preferencias de Cookies</button>
+                <button type="button" onclick="abrirPreferenciasCookies()"
+                    class="hover:underline hover:text-blue-500">Preferencias de Cookies</button>
             </div>
         </div>
     </footer>

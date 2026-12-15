@@ -145,24 +145,263 @@ window.addEventListener('hashchange', cargarVistaDesdeHash);
 window.addEventListener('DOMContentLoaded', cargarVistaDesdeHash);
 
 // ==========================================
-// 3. LÓGICA DE CÁLCULO SALARIAL
+// 3. LÓGICA DE CÁLCULO SALARIAL (DIRECTO, INVERSO Y HORAS EXTRAS)
 // ==========================================
 const formatoDinero = new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD'
 });
 
+let modoCalculo = 'directo'; // 'directo' | 'inverso'
+
+let ultimoResumenDatos = null;
+
+function actualizarBarraDistribucion(datos) {
+    const base = datos.totalDevengado;
+    if (!base || base <= 0) return;
+
+    const pctLiquido = (datos.liquidoMensual / base) * 100;
+    const pctAfp = (datos.afp / base) * 100;
+    const pctIsss = (datos.isss / base) * 100;
+    const pctRenta = (datos.renta / base) * 100;
+    const pctDescuentos = (datos.descuentosMensuales / base) * 100;
+
+    const barLiquido = document.getElementById('bar-liquido');
+    const barAfp = document.getElementById('bar-afp');
+    const barIsss = document.getElementById('bar-isss');
+    const barRenta = document.getElementById('bar-renta');
+
+    if (barLiquido) barLiquido.style.width = `${pctLiquido.toFixed(2)}%`;
+    if (barAfp) barAfp.style.width = `${pctAfp.toFixed(2)}%`;
+    if (barIsss) barIsss.style.width = `${pctIsss.toFixed(2)}%`;
+    if (barRenta) barRenta.style.width = `${pctRenta.toFixed(2)}%`;
+
+    const elPctLiquido = document.getElementById('pct_liquido');
+    const elPctAfp = document.getElementById('pct_afp');
+    const elPctIsss = document.getElementById('pct_isss');
+    const elPctRenta = document.getElementById('pct_renta');
+    const elResumen = document.getElementById('r_pct_resumen');
+
+    if (elPctLiquido) elPctLiquido.textContent = `${pctLiquido.toFixed(1)}%`;
+    if (elPctAfp) elPctAfp.textContent = `${pctAfp.toFixed(1)}%`;
+    if (elPctIsss) elPctIsss.textContent = `${pctIsss.toFixed(1)}%`;
+    if (elPctRenta) elPctRenta.textContent = datos.renta > 0 ? `${pctRenta.toFixed(1)}%` : 'Exento (0%)';
+    if (elResumen) {
+        elResumen.textContent = `Recibes ${pctLiquido.toFixed(1)}% • Descuentos ${pctDescuentos.toFixed(1)}%`;
+    }
+}
+
+function generarTextoResumen(d) {
+    const lineas = [
+        '🇸🇻 *Resumen Salarial — Sueldo-SV*',
+        d.modo === 'inverso'
+            ? '_Modo: Cálculo Inverso (Líquido → Bruto)_'
+            : '_Modo: Cálculo Directo (Bruto → Líquido)_',
+        '',
+        `• *Salario Base Mensual:* ${formatoDinero.format(d.salarioBase)}`
+    ];
+
+    if (d.totalHorasExtras > 0) {
+        lineas.push(`• *Horas Extras:* +${formatoDinero.format(d.totalHorasExtras)}`);
+        lineas.push(`• *Total Devengado:* ${formatoDinero.format(d.totalDevengado)}`);
+    }
+
+    lineas.push(
+        '',
+        '📉 *Descuentos de Ley (Mensual)*',
+        `• ISSS (3%): -${formatoDinero.format(d.isss)}`,
+        `• AFP (7.25%): -${formatoDinero.format(d.afp)}`,
+        `• Renta (ISR): -${formatoDinero.format(d.renta)}`,
+        `• Total Descuentos: -${formatoDinero.format(d.descuentosMensuales)}`,
+        '',
+        '💵 *Salario Líquido*',
+        `• *Mensual:* ${formatoDinero.format(d.liquidoMensual)}`,
+        `• *Quincenal:* ${formatoDinero.format(d.liquidoQ)}`,
+        '',
+        '🎁 *Prestaciones de Ley*',
+        `• Aguinaldo (${d.notaAguinaldo}): ${formatoDinero.format(d.aguinaldoBruto)}`,
+        `• Vacación Anual: ${formatoDinero.format(d.vacacionTotalBruta)}`,
+        '',
+        'Calculado en: https://sueldo-sv.netlify.app/'
+    );
+
+    return lineas.join('\n');
+}
+
+const btnCopiarResumen = document.getElementById('btn-copiar-resumen');
+const btnCompartirWhatsapp = document.getElementById('btn-compartir-whatsapp');
+
+if (btnCopiarResumen) {
+    btnCopiarResumen.addEventListener('click', async () => {
+        if (!ultimoResumenDatos) return;
+        const texto = generarTextoResumen(ultimoResumenDatos);
+
+        try {
+            await navigator.clipboard.writeText(texto);
+        } catch (_) {
+            // Fallback para navegadores sin Clipboard API o pruebas locales sin HTTPS
+            const temp = document.createElement('textarea');
+            temp.value = texto;
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+        }
+
+        const originalHTML = btnCopiarResumen.innerHTML;
+        btnCopiarResumen.innerHTML = '<i class="bi bi-check2-circle text-sm text-emerald-600 dark:text-emerald-400"></i><span>¡Copiado!</span>';
+        btnCopiarResumen.disabled = true;
+
+        setTimeout(() => {
+            btnCopiarResumen.innerHTML = originalHTML;
+            btnCopiarResumen.disabled = false;
+        }, 2200);
+    });
+}
+
+if (btnCompartirWhatsapp) {
+    btnCompartirWhatsapp.addEventListener('click', () => {
+        if (!ultimoResumenDatos) return;
+        const texto = generarTextoResumen(ultimoResumenDatos);
+        const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+    });
+}
+
 const calcForm = document.getElementById('calcForm');
+const btnModoDirecto = document.getElementById('modo-directo');
+const btnModoInverso = document.getElementById('modo-inverso');
+const grupoPeriodoInverso = document.getElementById('grupo-periodo-inverso');
+const selectPeriodoInverso = document.getElementById('periodoInverso');
+const labelSalario = document.getElementById('label-salario');
+const inputSalario = document.getElementById('salario');
+const ayudaSalario = document.getElementById('ayuda-salario');
+const resumenInverso = document.getElementById('resumen-inverso');
+const resumenInversoDetalle = document.getElementById('resumen-inverso-detalle');
+const rBrutoObjetivo = document.getElementById('r_bruto_objetivo');
+
+// Elementos del sumador de horas extras
+const grupoHorasExtras = document.getElementById('grupo-horas-extras');
+const btnToggleHe = document.getElementById('btn-toggle-he');
+const iconoToggleHe = document.getElementById('icono-toggle-he');
+const panelHorasExtras = document.getElementById('panel-horas-extras');
+const badgeHeActivas = document.getElementById('badge-he-activas');
+const btnLimpiarHe = document.getElementById('btn-limpiar-he');
+const inputsHe = document.querySelectorAll('.input-he');
+
+const MODO_ACTIVO_CLASS = 'py-2 px-2 text-xs font-semibold rounded-md transition-all bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm';
+const MODO_INACTIVO_CLASS = 'py-2 px-2 text-xs font-medium rounded-md transition-all text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+
+function actualizarBadgeHorasExtras() {
+    if (!badgeHeActivas) return;
+    let totalHoras = 0;
+    inputsHe.forEach(inp => {
+        totalHoras += Math.max(0, parseFloat(inp.value) || 0);
+    });
+
+    if (totalHoras > 0) {
+        badgeHeActivas.textContent = `${totalHoras} h`;
+        badgeHeActivas.classList.remove('hidden');
+    } else {
+        badgeHeActivas.classList.add('hidden');
+    }
+}
+
+if (btnToggleHe && panelHorasExtras) {
+    btnToggleHe.addEventListener('click', () => {
+        const estaOculto = panelHorasExtras.classList.toggle('hidden');
+        if (iconoToggleHe) {
+            iconoToggleHe.classList.toggle('rotate-180', !estaOculto);
+        }
+    });
+}
+
+inputsHe.forEach(inp => inp.addEventListener('input', actualizarBadgeHorasExtras));
+
+if (btnLimpiarHe) {
+    btnLimpiarHe.addEventListener('click', () => {
+        inputsHe.forEach(inp => { inp.value = ''; });
+        actualizarBadgeHorasExtras();
+    });
+}
+
+function actualizarModoCalculo(nuevoModo) {
+    modoCalculo = nuevoModo;
+    const esInverso = modoCalculo === 'inverso';
+
+    if (btnModoDirecto) btnModoDirecto.className = esInverso ? MODO_INACTIVO_CLASS : MODO_ACTIVO_CLASS;
+    if (btnModoInverso) btnModoInverso.className = esInverso ? MODO_ACTIVO_CLASS : MODO_INACTIVO_CLASS;
+    if (grupoPeriodoInverso) grupoPeriodoInverso.classList.toggle('hidden', !esInverso);
+    if (ayudaSalario) ayudaSalario.classList.toggle('hidden', !esInverso);
+    if (grupoHorasExtras) grupoHorasExtras.classList.toggle('hidden', esInverso);
+
+    if (labelSalario && inputSalario) {
+        if (esInverso) {
+            const periodo = selectPeriodoInverso ? selectPeriodoInverso.value : 'mensual';
+            labelSalario.textContent = periodo === 'quincenal'
+                ? 'Salario Líquido Quincenal Deseado ($)'
+                : 'Salario Líquido Mensual Deseado ($)';
+            inputSalario.placeholder = periodo === 'quincenal' ? 'Ej. 350.00' : 'Ej. 700.00';
+        } else {
+            labelSalario.textContent = 'Salario Mensual Bruto ($)';
+            inputSalario.placeholder = 'Ej. 405.00';
+        }
+    }
+}
+
+if (btnModoDirecto) btnModoDirecto.addEventListener('click', () => actualizarModoCalculo('directo'));
+if (btnModoInverso) btnModoInverso.addEventListener('click', () => actualizarModoCalculo('inverso'));
+if (selectPeriodoInverso) {
+    selectPeriodoInverso.addEventListener('change', () => {
+        if (modoCalculo === 'inverso') actualizarModoCalculo('inverso');
+    });
+}
+
+// Convierte un Salario Líquido Mensual deseado a su Salario Bruto Mensual exacto (El Salvador)
+function calcularBrutoDesdeLiquido(liquidoMensualDeseado) {
+    let salarioGravado;
+
+    if (liquidoMensualDeseado <= 472.00) {
+        salarioGravado = liquidoMensualDeseado;
+    } else if (liquidoMensualDeseado <= 835.246) {
+        salarioGravado = (liquidoMensualDeseado - 29.53) / 0.90;
+    } else if (liquidoMensualDeseado <= 1749.528) {
+        salarioGravado = (liquidoMensualDeseado - 119.048) / 0.80;
+    } else {
+        salarioGravado = (liquidoMensualDeseado - 322.86) / 0.70;
+    }
+
+    let brutoExacto;
+    const TECHO_ISSS_DESCUENTO = 30.00;
+    const TECHO_AFP_DESCUENTO = 7045.06 * 0.0725; // 510.76685
+
+    if (salarioGravado <= 897.50) {
+        brutoExacto = salarioGravado / 0.8975;
+    } else if (salarioGravado <= 6504.29315) {
+        brutoExacto = (salarioGravado + TECHO_ISSS_DESCUENTO) / 0.9275;
+    } else {
+        brutoExacto = salarioGravado + TECHO_ISSS_DESCUENTO + TECHO_AFP_DESCUENTO;
+    }
+
+    return Math.round(brutoExacto * 100) / 100;
+}
 
 if (calcForm) {
     calcForm.addEventListener('submit', function (e) {
         e.preventDefault();
 
-        const salario = parseFloat(document.getElementById('salario').value);
+        const montoIngresado = parseFloat(document.getElementById('salario').value);
         const tiempo = document.getElementById('tiempo').value;
         const fechaInput = document.getElementById('fechaInicio').value;
 
-        // Parseo local exacto (evita desfase por zona horaria UTC)
+        if (isNaN(montoIngresado) || montoIngresado <= 0) {
+            alert('Por favor ingresa un monto válido mayor a cero.');
+            return;
+        }
+
         const [anio, mes, dia] = fechaInput.split('-').map(Number);
         const fechaInicio = new Date(anio, mes - 1, dia);
         const hoy = new Date();
@@ -172,8 +411,26 @@ if (calcForm) {
             return;
         }
 
-        // --- CÁLCULOS POR HORA Y EXTRAS ---
-        const salarioDiario = salario / 30;
+        // Determinar salario base según modo seleccionado
+        let salarioBase = montoIngresado;
+
+        if (modoCalculo === 'inverso') {
+            const periodo = selectPeriodoInverso ? selectPeriodoInverso.value : 'mensual';
+            const liquidoMensualMeta = periodo === 'quincenal' ? montoIngresado * 2 : montoIngresado;
+            salarioBase = calcularBrutoDesdeLiquido(liquidoMensualMeta);
+
+            if (resumenInverso && resumenInversoDetalle && rBrutoObjetivo) {
+                resumenInverso.classList.remove('hidden');
+                const textoPeriodo = periodo === 'quincenal' ? 'quincenales' : 'mensuales';
+                resumenInversoDetalle.textContent = `Para recibir ${formatoDinero.format(montoIngresado)} líquidos ${textoPeriodo}, debes solicitar un salario bruto mensual de:`;
+                rBrutoObjetivo.textContent = formatoDinero.format(salarioBase);
+            }
+        } else if (resumenInverso) {
+            resumenInverso.classList.add('hidden');
+        }
+
+        // --- CÁLCULOS POR HORA Y TARIFAS EXTRAS (Sobre Salario Base) ---
+        const salarioDiario = salarioBase / 30;
         const salarioHora = salarioDiario / 8;
 
         const heDiurna = salarioHora * 2.00;
@@ -181,40 +438,56 @@ if (calcForm) {
         const heLibreDiurna = salarioHora * 1.50;
         const heLibreNocturna = salarioHora * 1.75;
 
-        // --- CÁLCULOS MENSUALES DE LEY ---
-        const salarioISSS = Math.min(salario, 1000);
+        // --- SUMADOR DE HORAS EXTRAS TRABAJADAS (Solo en modo directo) ---
+        const cantDiurna = modoCalculo === 'directo' ? Math.max(0, parseFloat(document.getElementById('cant_he_diurna')?.value) || 0) : 0;
+        const cantNocturna = modoCalculo === 'directo' ? Math.max(0, parseFloat(document.getElementById('cant_he_nocturna')?.value) || 0) : 0;
+        const cantLibreDiurna = modoCalculo === 'directo' ? Math.max(0, parseFloat(document.getElementById('cant_he_libre_diurna')?.value) || 0) : 0;
+        const cantLibreNocturna = modoCalculo === 'directo' ? Math.max(0, parseFloat(document.getElementById('cant_he_libre_nocturna')?.value) || 0) : 0;
+
+        const subDiurna = cantDiurna * heDiurna;
+        const subNocturna = cantNocturna * heNocturna;
+        const subLibreDiurna = cantLibreDiurna * heLibreDiurna;
+        const subLibreNocturna = cantLibreNocturna * heLibreNocturna;
+
+        const totalHorasExtras = subDiurna + subNocturna + subLibreDiurna + subLibreNocturna;
+        const totalDevengado = salarioBase + totalHorasExtras;
+
+        // --- CÁLCULOS MENSUALES DE LEY (Sobre Total Devengado) ---
+        const salarioISSS = Math.min(totalDevengado, 1000);
         const isss = salarioISSS * 0.03;
         const isssPatronal = salarioISSS * 0.075;
 
-        const salarioAFP = Math.min(salario, 7045.06);
+        const salarioAFP = Math.min(totalDevengado, 7045.06);
         const afp = salarioAFP * 0.0725;
         const afpPatronal = salarioAFP * 0.0875;
 
-        const salarioGravado = salario - isss - afp;
+        const salarioGravado = totalDevengado - isss - afp;
         let renta = 0;
 
-        if (salarioGravado > 0.01 && salarioGravado <= 472.00) {
+        if (salarioGravado <= 472.00) {
             renta = 0;
-        } else if (salarioGravado >= 472.01 && salarioGravado <= 895.24) {
+        } else if (salarioGravado <= 895.24) {
             renta = ((salarioGravado - 472.00) * 0.10) + 17.67;
-        } else if (salarioGravado >= 895.25 && salarioGravado <= 2038.10) {
+        } else if (salarioGravado <= 2038.10) {
             renta = ((salarioGravado - 895.24) * 0.20) + 60.00;
-        } else if (salarioGravado >= 2038.11) {
+        } else {
             renta = ((salarioGravado - 2038.10) * 0.30) + 288.57;
         }
 
         const descuentosMensuales = isss + afp + renta;
-        const liquidoMensual = salario - descuentosMensuales;
+        const liquidoMensual = totalDevengado - descuentosMensuales;
 
         // --- CÁLCULOS QUINCENALES ---
+        const heQ = totalHorasExtras / 2;
+        const devengadoQ = totalDevengado / 2;
         const isssQ = isss / 2;
         const afpQ = afp / 2;
         const rentaQ = renta / 2;
         const descQ = descuentosMensuales / 2;
         const liquidoQ = liquidoMensual / 2;
 
-        // --- AGUINALDO Y PRESTACIONES ---
-        const cuotaDiaria = salario / 30;
+        // --- AGUINALDO Y PRESTACIONES (Sobre Salario Base) ---
+        const cuotaDiaria = salarioBase / 30;
         let aguinaldoBruto = 0;
         let diasAguinaldo = 0;
         let notaAguinaldo = '';
@@ -237,7 +510,7 @@ if (calcForm) {
         const pagoVacacion15Dias = cuotaDiaria * 15;
         const primaVacacion = pagoVacacion15Dias * 0.30;
         const vacacionTotalBruta = pagoVacacion15Dias + primaVacacion;
-        const quincena25 = salario / 2;
+        const quincena25 = salarioBase / 2;
 
         // --- RENDERIZAR RESULTADOS ---
         const resultados = document.getElementById('resultados');
@@ -247,6 +520,7 @@ if (calcForm) {
         void resultados.offsetWidth;
         resultados.classList.add('animate-fade-in-up');
 
+        // Tarifas por hora
         document.getElementById('r_diario').textContent = formatoDinero.format(salarioDiario);
         document.getElementById('r_hora').textContent = formatoDinero.format(salarioHora);
         document.getElementById('r_he_diurna').textContent = formatoDinero.format(heDiurna);
@@ -254,20 +528,62 @@ if (calcForm) {
         document.getElementById('r_he_libre_diurna').textContent = formatoDinero.format(heLibreDiurna);
         document.getElementById('r_he_libre_nocturna').textContent = formatoDinero.format(heLibreNocturna);
 
-        document.getElementById('r_bruto_m').textContent = formatoDinero.format(salario);
+        // Desglose de horas extras acumuladas
+        const bloqueResumenHe = document.getElementById('resumen-he-trabajadas');
+        const listaHe = document.getElementById('lista-he-trabajadas');
+        const tieneHe = totalHorasExtras > 0;
+
+        if (bloqueResumenHe && listaHe) {
+            if (tieneHe) {
+                bloqueResumenHe.classList.remove('hidden');
+                document.getElementById('r_total_he_desglose').textContent = '+' + formatoDinero.format(totalHorasExtras);
+
+                const etiquetas = [];
+                if (cantDiurna > 0) etiquetas.push(`Diurna (${cantDiurna}h): <strong>${formatoDinero.format(subDiurna)}</strong>`);
+                if (cantNocturna > 0) etiquetas.push(`Nocturna (${cantNocturna}h): <strong>${formatoDinero.format(subNocturna)}</strong>`);
+                if (cantLibreDiurna > 0) etiquetas.push(`Libre Diurna (${cantLibreDiurna}h): <strong>${formatoDinero.format(subLibreDiurna)}</strong>`);
+                if (cantLibreNocturna > 0) etiquetas.push(`Libre Noct. (${cantLibreNocturna}h): <strong>${formatoDinero.format(subLibreNocturna)}</strong>`);
+
+                listaHe.innerHTML = etiquetas
+                    .map(item => `<span class="px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800/60">${item}</span>`)
+                    .join('');
+            } else {
+                bloqueResumenHe.classList.add('hidden');
+                listaHe.innerHTML = '';
+            }
+        }
+
+        // Mostrar u ocultar filas de Horas Extras y Total Devengado en Mensual / Quincenal
+        ['fila_he_m', 'fila_devengado_m', 'fila_he_q', 'fila_devengado_q'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden', !tieneHe);
+        });
+
+        // Mensual
+        document.getElementById('r_bruto_m').textContent = formatoDinero.format(salarioBase);
+        if (tieneHe) {
+            document.getElementById('r_he_m').textContent = '+' + formatoDinero.format(totalHorasExtras);
+            document.getElementById('r_devengado_m').textContent = formatoDinero.format(totalDevengado);
+        }
         document.getElementById('r_isss_m').textContent = '-' + formatoDinero.format(isss);
         document.getElementById('r_afp_m').textContent = '-' + formatoDinero.format(afp);
         document.getElementById('r_renta_m').textContent = '-' + formatoDinero.format(renta);
         document.getElementById('r_desc_m').textContent = '-' + formatoDinero.format(descuentosMensuales);
         document.getElementById('r_liquido_m').textContent = formatoDinero.format(liquidoMensual);
 
-        document.getElementById('r_bruto_q').textContent = formatoDinero.format(salario / 2);
+        // Quincenal
+        document.getElementById('r_bruto_q').textContent = formatoDinero.format(salarioBase / 2);
+        if (tieneHe) {
+            document.getElementById('r_he_q').textContent = '+' + formatoDinero.format(heQ);
+            document.getElementById('r_devengado_q').textContent = formatoDinero.format(devengadoQ);
+        }
         document.getElementById('r_isss_q').textContent = '-' + formatoDinero.format(isssQ);
         document.getElementById('r_afp_q').textContent = '-' + formatoDinero.format(afpQ);
         document.getElementById('r_renta_q').textContent = '-' + formatoDinero.format(rentaQ);
         document.getElementById('r_desc_q').textContent = '-' + formatoDinero.format(descQ);
         document.getElementById('r_liquido_q').textContent = formatoDinero.format(liquidoQ);
 
+        // Patronal y Prestaciones
         document.getElementById('r_isss_pat').textContent = formatoDinero.format(isssPatronal);
         document.getElementById('r_afp_pat').textContent = formatoDinero.format(afpPatronal);
         document.getElementById('nota_aguinaldo').textContent = notaAguinaldo;
@@ -286,6 +602,24 @@ if (calcForm) {
         const fechaImpresion = hoy.toLocaleDateString('es-SV', { day: 'numeric', month: 'numeric', year: '2-digit' });
         const horaImpresion = hoy.toLocaleTimeString('es-SV', { hour: '2-digit', minute: '2-digit', hour12: false });
         document.getElementById('print_datetime').textContent = `${fechaImpresion}, ${horaImpresion}`;
+        // --- ACTUALIZAR BARRA VISUAL Y DATOS PARA COMPARTIR ---
+        ultimoResumenDatos = {
+            modo: modoCalculo,
+            salarioBase,
+            totalHorasExtras,
+            totalDevengado,
+            isss,
+            afp,
+            renta,
+            descuentosMensuales,
+            liquidoMensual,
+            liquidoQ,
+            aguinaldoBruto,
+            notaAguinaldo,
+            vacacionTotalBruta
+        };
+
+        actualizarBarraDistribucion(ultimoResumenDatos);
     });
 }
 
@@ -444,3 +778,50 @@ if (cookieBanner) {
         });
     }
 }
+
+// ==========================================
+// 6. PWA: SERVICE WORKER E INSTALACIÓN
+// ==========================================
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch((err) => {
+            console.warn('No se pudo registrar el Service Worker:', err);
+        });
+    });
+}
+
+let deferredPrompt = null;
+const btnInstalarPwa = document.getElementById('btn-instalar-pwa');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+
+    if (btnInstalarPwa) {
+        btnInstalarPwa.classList.remove('hidden');
+        btnInstalarPwa.classList.add('inline-flex');
+    }
+});
+
+if (btnInstalarPwa) {
+    btnInstalarPwa.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+
+        if (outcome === 'accepted') {
+            btnInstalarPwa.classList.add('hidden');
+            btnInstalarPwa.classList.remove('inline-flex');
+        }
+        deferredPrompt = null;
+    });
+}
+
+window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    if (btnInstalarPwa) {
+        btnInstalarPwa.classList.add('hidden');
+        btnInstalarPwa.classList.remove('inline-flex');
+    }
+});

@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://sueldo-sv.netlify.app/sitemap.xml
