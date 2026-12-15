@@ -780,13 +780,83 @@ if (cookieBanner) {
 }
 
 // ==========================================
-// 6. PWA: SERVICE WORKER E INSTALACIÓN
+// 6. PWA: SERVICE WORKER, INSTALACIÓN Y ACTUALIZACIONES
 // ==========================================
+const pwaUpdateToast = document.getElementById('pwa-update-toast');
+const btnActualizarPwa = document.getElementById('btn-actualizar-pwa');
+const btnCerrarUpdatePwa = document.getElementById('btn-cerrar-update-pwa');
+
+let waitingWorker = null;
+let recargandoPorUpdate = false;
+
+function mostrarAvisoActualizacion(worker) {
+    waitingWorker = worker;
+    if (!pwaUpdateToast) return;
+
+    pwaUpdateToast.classList.remove('translate-y-8', 'opacity-0', 'pointer-events-none');
+    pwaUpdateToast.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+}
+
+function ocultarAvisoActualizacion() {
+    if (!pwaUpdateToast) return;
+
+    pwaUpdateToast.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+    pwaUpdateToast.classList.add('translate-y-8', 'opacity-0', 'pointer-events-none');
+}
+
+if (btnActualizarPwa) {
+    btnActualizarPwa.addEventListener('click', () => {
+        if (!waitingWorker) return;
+
+        btnActualizarPwa.disabled = true;
+        btnActualizarPwa.innerHTML = '<i class="bi bi-arrow-repeat animate-spin text-sm"></i><span>Actualizando...</span>';
+        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    });
+}
+
+if (btnCerrarUpdatePwa) {
+    btnCerrarUpdatePwa.addEventListener('click', ocultarAvisoActualizacion);
+}
+
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch((err) => {
-            console.warn('No se pudo registrar el Service Worker:', err);
-        });
+        navigator.serviceWorker.register('/sw.js')
+            .then((registration) => {
+                // Caso 1: Ya había una nueva versión descargada esperando activarse
+                if (registration.waiting) {
+                    mostrarAvisoActualizacion(registration.waiting);
+                }
+
+                // Caso 2: Se detecta una nueva versión mientras la app está abierta
+                registration.addEventListener('updatefound', () => {
+                    const newWorker = registration.installing;
+                    if (!newWorker) return;
+
+                    newWorker.addEventListener('statechange', () => {
+                        // Solo mostrar si ya existía un controlador previo (evita mostrarlo en la primera visita)
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            mostrarAvisoActualizacion(newWorker);
+                        }
+                    });
+                });
+
+                // Revisar si hay actualizaciones cada vez que el usuario vuelve a la pestaña/app
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        registration.update().catch(() => { });
+                    }
+                });
+            })
+            .catch((err) => {
+                console.warn('No se pudo registrar el Service Worker:', err);
+            });
+    });
+
+    // Cuando el nuevo Service Worker toma el control, recargar la SPA una sola vez
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (recargandoPorUpdate) return;
+        recargandoPorUpdate = true;
+        window.location.reload();
     });
 }
 

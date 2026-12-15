@@ -19,13 +19,21 @@ const STATIC_CDN_ORIGINS = [
     'https://flagcdn.com'
 ];
 
-// 1. Instalación: precargar archivos base de la SPA
+// Cambia este número cada vez que subas una actualización a Netlify (v1 -> v2 -> v3...)
+const CACHE_NAME = 'sueldo-sv-v1';
+
+// 1. Instalación: precargar archivos base y quedar en espera si ya existe una versión activa
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then((cache) => cache.addAll(CORE_ASSETS))
-            .then(() => self.skipWaiting())
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
     );
+});
+
+// 1.5 Escuchar la confirmación del usuario desde script.js para activar la nueva versión
+self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'SKIP_WAITING') {
+        self.skipWaiting();
+    }
 });
 
 // 2. Activación: limpiar cachés de versiones anteriores
