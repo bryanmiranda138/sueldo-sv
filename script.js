@@ -292,6 +292,38 @@ const badgeHeActivas = document.getElementById('badge-he-activas');
 const btnLimpiarHe = document.getElementById('btn-limpiar-he');
 const inputsHe = document.querySelectorAll('.input-he');
 
+// Elementos de selectores rápidos de salario mínimo
+const grupoSalariosMinimos = document.getElementById('grupo-salarios-minimos');
+const botonesSalarioMinimo = document.querySelectorAll('.btn-salario-minimo');
+
+const CHIP_MINIMO_INACTIVO = 'btn-salario-minimo px-2.5 py-1.5 text-left rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 hover:border-blue-400 dark:hover:border-blue-500 transition-all';
+const CHIP_MINIMO_ACTIVO = 'btn-salario-minimo px-2.5 py-1.5 text-left rounded-lg border-2 border-blue-600 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/30 shadow-sm transition-all';
+
+function sincronizarChipsSalarioMinimo(valorActual) {
+    const montoNumerico = parseFloat(valorActual);
+
+    botonesSalarioMinimo.forEach((btn) => {
+        const valorBtn = parseFloat(btn.dataset.salario);
+        const coincide = !isNaN(montoNumerico) && Math.abs(montoNumerico - valorBtn) < 0.001;
+        btn.className = coincide ? CHIP_MINIMO_ACTIVO : CHIP_MINIMO_INACTIVO;
+    });
+}
+
+botonesSalarioMinimo.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        if (!inputSalario) return;
+        inputSalario.value = btn.dataset.salario;
+        sincronizarChipsSalarioMinimo(btn.dataset.salario);
+        inputSalario.focus();
+    });
+});
+
+if (inputSalario) {
+    inputSalario.addEventListener('input', () => {
+        sincronizarChipsSalarioMinimo(inputSalario.value);
+    });
+}
+
 const MODO_ACTIVO_CLASS = 'py-2 px-2 text-xs font-semibold rounded-md transition-all bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm';
 const MODO_INACTIVO_CLASS = 'py-2 px-2 text-xs font-medium rounded-md transition-all text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
 
@@ -337,6 +369,7 @@ function actualizarModoCalculo(nuevoModo) {
     if (grupoPeriodoInverso) grupoPeriodoInverso.classList.toggle('hidden', !esInverso);
     if (ayudaSalario) ayudaSalario.classList.toggle('hidden', !esInverso);
     if (grupoHorasExtras) grupoHorasExtras.classList.toggle('hidden', esInverso);
+    if (grupoSalariosMinimos) grupoSalariosMinimos.classList.toggle('hidden', esInverso);
 
     if (labelSalario && inputSalario) {
         if (esInverso) {
@@ -347,11 +380,11 @@ function actualizarModoCalculo(nuevoModo) {
             inputSalario.placeholder = periodo === 'quincenal' ? 'Ej. 350.00' : 'Ej. 700.00';
         } else {
             labelSalario.textContent = 'Salario Mensual Bruto ($)';
-            inputSalario.placeholder = 'Ej. 405.00';
+            inputSalario.placeholder = 'Ej. 408.80';
+            sincronizarChipsSalarioMinimo(inputSalario.value);
         }
     }
 }
-
 if (btnModoDirecto) btnModoDirecto.addEventListener('click', () => actualizarModoCalculo('directo'));
 if (btnModoInverso) btnModoInverso.addEventListener('click', () => actualizarModoCalculo('inverso'));
 if (selectPeriodoInverso) {

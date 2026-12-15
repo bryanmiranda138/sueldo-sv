@@ -259,15 +259,50 @@
                         </div>
 
                         <div>
-                            <label id="label-salario" for="salario"
-                                class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                            <label id="label-salario" for="salario" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                                 Salario Mensual Bruto ($)
                             </label>
-                            <input type="number" id="salario" required min="1" step="0.01" placeholder="Ej. 405.00"
+                            <input type="number" id="salario" required min="1" step="0.01" placeholder="Ej. 408.80"
                                 class="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-sm">
+
+                            <!-- SELECTORES RÁPIDOS DE SALARIO MÍNIMO (SOLO MODO DIRECTO) -->
+                            <div id="grupo-salarios-minimos" class="mt-2.5">
+                                <span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+                                    Salarios mínimos vigentes (SV):
+                                </span>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <button type="button" data-salario="408.80"
+                                        title="Industria, comercio, servicios, ingenios azucareros y agroindustria"
+                                        class="btn-salario-minimo px-2.5 py-1.5 text-left rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 hover:border-blue-400 dark:hover:border-blue-500 transition-all">
+                                        <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Comercio / Serv.</span>
+                                        <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">$408.80</span>
+                                    </button>
+
+                                    <button type="button" data-salario="402.32"
+                                        title="Maquila textil y confección"
+                                        class="btn-salario-minimo px-2.5 py-1.5 text-left rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 hover:border-blue-400 dark:hover:border-blue-500 transition-all">
+                                        <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Maquila Textil</span>
+                                        <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">$402.32</span>
+                                    </button>
+
+                                    <button type="button" data-salario="305.23"
+                                        title="Recolección de caña de azúcar y beneficios de café"
+                                        class="btn-salario-minimo px-2.5 py-1.5 text-left rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 hover:border-blue-400 dark:hover:border-blue-500 transition-all">
+                                        <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Caña / Benef. Café</span>
+                                        <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">$305.23</span>
+                                    </button>
+
+                                    <button type="button" data-salario="272.53"
+                                        title="Agropecuario, pesca y recolección de café"
+                                        class="btn-salario-minimo px-2.5 py-1.5 text-left rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 hover:border-blue-400 dark:hover:border-blue-500 transition-all">
+                                        <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Agropecuario</span>
+                                        <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">$272.53</span>
+                                    </button>
+                                </div>
+                            </div>
+
                             <p id="ayuda-salario" class="hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
-                                Calcularemos el salario bruto exacto que debes negociar para recibir ese monto libre de
-                                descuentos de ley.
+                                Calcularemos el salario bruto exacto que debes negociar para recibir ese monto libre de descuentos de ley.
                             </p>
                         </div>
 
