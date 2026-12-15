@@ -94,7 +94,7 @@ function mostrarVista(nombreVista) {
     // Clases Escritorio
     const inactiveClass = "tab-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-700/50 border border-transparent whitespace-nowrap";
     const activeClass = "tab-btn active-tab px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-all duration-200 bg-white dark:bg-slate-700 shadow-sm text-blue-600 dark:text-blue-400 border border-slate-200/50 dark:border-slate-600 whitespace-nowrap";
-
+    
     // Clases Móvil
     const inactiveMovilClass = "w-full text-left px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg";
     const activeMovilClass = "w-full text-left px-4 py-2.5 text-sm font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-slate-700/50 rounded-lg";
@@ -110,8 +110,8 @@ function mostrarVista(nombreVista) {
     // 5. Activar la vista y encender los botones seleccionados correspondientes
     if (nombreVista === 'calculadora') {
         vistaCalculadora.classList.remove('hidden');
-        if (btnCalculadora) btnCalculadora.className = activeClass;
-        if (btnCalculadoraMovil) btnCalculadoraMovil.className = activeMovilClass;
+        if(btnCalculadora) btnCalculadora.className = activeClass;
+        if(btnCalculadoraMovil) btnCalculadoraMovil.className = activeMovilClass;
     } else if (nombreVista === 'leyes') {
         vistaLeyes.classList.remove('hidden');
         if (btnLeyes) btnLeyes.className = activeClass;
@@ -122,12 +122,12 @@ function mostrarVista(nombreVista) {
         if (btnQuienesMovil) btnQuienesMovil.className = activeMovilClass;
     } else if (nombreVista === 'contacto') {
         vistaContacto.classList.remove('hidden');
-        if (btnContacto) btnContacto.className = activeClass;
-        if (btnContactoMovil) btnContactoMovil.className = activeMovilClass;
+        if(btnContacto) btnContacto.className = activeClass;
+        if(btnContactoMovil) btnContactoMovil.className = activeMovilClass;
     } else if (nombreVista === 'privacidad') {
         vistaPrivacidad.classList.remove('hidden');
-        if (btnPrivacidad) btnPrivacidad.className = activeClass;
-        if (btnPrivacidadMovil) btnPrivacidadMovil.className = activeMovilClass;
+        if(btnPrivacidad) btnPrivacidad.className = activeClass;
+        if(btnPrivacidadMovil) btnPrivacidadMovil.className = activeMovilClass;
     }
 }
 
