@@ -56,6 +56,104 @@
             font-family: 'Inter', sans-serif;
         }
     </style>
+
+    <!-- DATOS ESTRUCTURADOS JSON-LD (SEO) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://sueldo-sv.netlify.app/#website",
+          "url": "https://sueldo-sv.netlify.app/",
+          "name": "Sueldo-SV",
+          "description": "Calculadora de salario líquido, cálculo inverso, horas extras, indemnización y prestaciones de ley en El Salvador.",
+          "inLanguage": "es-SV",
+          "publisher": {
+            "@id": "https://sueldo-sv.netlify.app/#author"
+          }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://sueldo-sv.netlify.app/#webapp",
+          "name": "Sueldo-SV | Calculadora de Salario y Planilla de El Salvador",
+          "url": "https://sueldo-sv.netlify.app/",
+          "image": "https://sueldo-sv.netlify.app/ico.png",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "All",
+          "browserRequirements": "Requires JavaScript",
+          "inLanguage": "es-SV",
+          "isAccessibleForFree": true,
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "featureList": [
+            "Cálculo de salario líquido mensual y quincenal en El Salvador",
+            "Calculadora inversa de salario líquido a salario bruto",
+            "Retenciones de ley: ISSS (3%), AFP (7.25%) e Impuesto Sobre la Renta (ISR)",
+            "Cálculo y sumador de horas extras diurnas, nocturnas y en día libre",
+            "Cálculo de aguinaldo, prima vacacional (30%) y Quincena 25",
+            "Simulador de liquidación e indemnización según Art. 58 del Código de Trabajo",
+            "Boleta de pago imprimible y aplicación web progresiva (PWA) sin conexión"
+          ],
+          "author": {
+            "@type": "Person",
+            "@id": "https://sueldo-sv.netlify.app/#author",
+            "name": "Ing. Bryan Andres Candelario Miranda",
+            "jobTitle": "Ingeniero de Sistemas Informáticos",
+            "alumniOf": {
+              "@type": "CollegeOrUniversity",
+              "name": "Universidad de El Salvador"
+            },
+            "sameAs": [
+              "https://www.linkedin.com/in/bryan-andres-candelario-miranda-9a565213a",
+              "https://www.facebook.com/B.miranda96/"
+            ]
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://sueldo-sv.netlify.app/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "¿Cuál es la diferencia entre salario bruto y salario líquido en El Salvador?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El salario bruto es la remuneración total acordada en el contrato antes de deducciones. El salario líquido es el monto neto que recibe el trabajador después de restar las retenciones obligatorias de ISSS, AFP e Impuesto Sobre la Renta (ISR)."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Cómo se calculan los descuentos de ISSS, AFP y Renta en El Salvador?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Al salario devengado se le descuenta el 3% de ISSS (hasta un techo cotizable de $1,000.00) y el 7.25% de AFP (hasta un techo de $7,045.06). Sobre el salario gravado resultante se aplican los 4 tramos oficiales del ISR del Ministerio de Hacienda, quedando exentos los montos gravados de hasta $472.00 mensuales."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Cómo se calcula la indemnización por despido injustificado según el Art. 58?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Conforme al Art. 58 del Código de Trabajo de El Salvador, corresponde una indemnización equivalente a 30 días de salario básico por cada año de servicio (y proporcional por fracciones), con un piso mínimo de 15 días y un tope máximo de 4 salarios mínimos vigentes del sector económico correspondiente."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Sueldo-SV guarda o envía mis datos salariales a algún servidor?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Sueldo-SV funciona 100% del lado del cliente (Client-Side) en el navegador del usuario, por lo que ningún salario, fecha o cálculo financiero se almacena ni se transmite a servidores externos."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
 </head>
 
 <body
@@ -105,6 +203,10 @@
                         <button id="btn-calculadora" type="button"
                             class="tab-btn active-tab px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-all duration-200 bg-white dark:bg-slate-700 shadow-sm text-blue-600 dark:text-blue-400 border border-slate-200/50 dark:border-slate-600 whitespace-nowrap">
                             Cálculo Salarial
+                        </button>
+                        <button id="btn-liquidacion" type="button"
+                            class="tab-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-700/50 border border-transparent whitespace-nowrap">
+                            Liquidación
                         </button>
                         <button id="btn-leyes" type="button"
                             class="tab-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all duration-200 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-700/50 border border-transparent whitespace-nowrap">
@@ -166,6 +268,10 @@
             <button id="btn-calculadora-movil" type="button"
                 class="block w-full text-left px-4 py-2.5 text-sm font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-slate-700/50 rounded-lg">
                 Cálculo Salarial
+            </button>
+            <button id="btn-liquidacion-movil" type="button"
+                class="block w-full text-left px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+                Liquidación e Indemnización
             </button>
             <button id="btn-leyes-movil" type="button"
                 class="block w-full text-left px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
@@ -259,7 +365,8 @@
                         </div>
 
                         <div>
-                            <label id="label-salario" for="salario" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                            <label id="label-salario" for="salario"
+                                class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                                 Salario Mensual Bruto ($)
                             </label>
                             <input type="number" id="salario" required min="1" step="0.01" placeholder="Ej. 408.80"
@@ -274,35 +381,46 @@
                                     <button type="button" data-salario="408.80"
                                         title="Industria, comercio, servicios, ingenios azucareros y agroindustria"
                                         class="btn-salario-minimo px-2.5 py-1.5 text-left rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 hover:border-blue-400 dark:hover:border-blue-500 transition-all">
-                                        <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Comercio / Serv.</span>
-                                        <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">$408.80</span>
+                                        <span
+                                            class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Comercio
+                                            / Serv.</span>
+                                        <span
+                                            class="block text-xs font-bold text-slate-800 dark:text-slate-100">$408.80</span>
                                     </button>
 
-                                    <button type="button" data-salario="402.32"
-                                        title="Maquila textil y confección"
+                                    <button type="button" data-salario="402.32" title="Maquila textil y confección"
                                         class="btn-salario-minimo px-2.5 py-1.5 text-left rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 hover:border-blue-400 dark:hover:border-blue-500 transition-all">
-                                        <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Maquila Textil</span>
-                                        <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">$402.32</span>
+                                        <span
+                                            class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Maquila
+                                            Textil</span>
+                                        <span
+                                            class="block text-xs font-bold text-slate-800 dark:text-slate-100">$402.32</span>
                                     </button>
 
                                     <button type="button" data-salario="305.23"
                                         title="Recolección de caña de azúcar y beneficios de café"
                                         class="btn-salario-minimo px-2.5 py-1.5 text-left rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 hover:border-blue-400 dark:hover:border-blue-500 transition-all">
-                                        <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Caña / Benef. Café</span>
-                                        <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">$305.23</span>
+                                        <span
+                                            class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Caña
+                                            / Benef. Café</span>
+                                        <span
+                                            class="block text-xs font-bold text-slate-800 dark:text-slate-100">$305.23</span>
                                     </button>
 
                                     <button type="button" data-salario="272.53"
                                         title="Agropecuario, pesca y recolección de café"
                                         class="btn-salario-minimo px-2.5 py-1.5 text-left rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 hover:border-blue-400 dark:hover:border-blue-500 transition-all">
-                                        <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Agropecuario</span>
-                                        <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">$272.53</span>
+                                        <span
+                                            class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Agropecuario</span>
+                                        <span
+                                            class="block text-xs font-bold text-slate-800 dark:text-slate-100">$272.53</span>
                                     </button>
                                 </div>
                             </div>
 
                             <p id="ayuda-salario" class="hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
-                                Calcularemos el salario bruto exacto que debes negociar para recibir ese monto libre de descuentos de ley.
+                                Calcularemos el salario bruto exacto que debes negociar para recibir ese monto libre de
+                                descuentos de ley.
                             </p>
                         </div>
 
@@ -907,6 +1025,270 @@
                     </div>
 
                 </article>
+            </div>
+        </div>
+        <!-- ============================================== -->
+        <!-- VISTA 1.5: SIMULADOR DE LIQUIDACIÓN (ART. 58)  -->
+        <!-- ============================================== -->
+        <div id="vista-liquidacion"
+            class="hidden bg-white dark:bg-slate-800 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-100 dark:border-slate-700 overflow-hidden print-shadow-none transition-colors duration-300">
+
+            <div class="grid grid-cols-1 md:grid-cols-3">
+
+                <!-- Panel Izquierdo: Formulario de Liquidación -->
+                <div
+                    class="p-6 md:p-8 bg-slate-50/50 dark:bg-slate-800/50 border-r border-slate-100 dark:border-slate-700 no-print transition-colors">
+                    <div class="mb-6 text-center flex flex-col items-center">
+                        <div
+                            class="w-10 h-10 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 rounded-xl flex items-center justify-center mb-3 border border-indigo-200/50 dark:border-indigo-800/50">
+                            <i class="bi bi-file-earmark-text text-lg"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">Simulador de
+                            Liquidación</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Indemnización (Art. 58 CT) y
+                            prestaciones proporcionales.</p>
+                    </div>
+
+                    <form id="liqForm" class="space-y-4">
+                        <div>
+                            <label for="liq_motivo"
+                                class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                Motivo de terminación
+                            </label>
+                            <div class="relative">
+                                <select id="liq_motivo"
+                                    class="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-sm">
+                                    <option value="despido">Despido injustificado (Art. 58 CT)</option>
+                                    <option value="renuncia">Renuncia voluntaria (2+ años)</option>
+                                </select>
+                                <div
+                                    class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500 dark:text-slate-400">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="liq_salario"
+                                class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                Salario Mensual Bruto ($)
+                            </label>
+                            <input type="number" id="liq_salario" required min="1" step="0.01" placeholder="Ej. 650.00"
+                                class="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-sm">
+                        </div>
+
+                        <div>
+                            <label for="liq_sector"
+                                class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                Sector económico <span class="text-xs font-normal text-slate-400">(define el tope
+                                    legal)</span>
+                            </label>
+                            <div class="relative">
+                                <select id="liq_sector"
+                                    class="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-sm">
+                                    <option value="408.80">Comercio, Servicios e Industria ($408.80)</option>
+                                    <option value="402.32">Maquila Textil y Confección ($402.32)</option>
+                                    <option value="305.23">Caña y Beneficios de Café ($305.23)</option>
+                                    <option value="272.53">Agropecuario y Recol. Café ($272.53)</option>
+                                </select>
+                                <div
+                                    class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500 dark:text-slate-400">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-4">
+                            <div>
+                                <label for="liq_fecha_ingreso"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                    Fecha de ingreso
+                                </label>
+                                <input type="date" id="liq_fecha_ingreso" required
+                                    class="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-sm"
+                                    style="color-scheme: light dark;">
+                            </div>
+
+                            <div>
+                                <label for="liq_fecha_retiro"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                    Fecha de retiro / despido
+                                </label>
+                                <input type="date" id="liq_fecha_retiro" required
+                                    class="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-sm"
+                                    style="color-scheme: light dark;">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="liq_dias_pendientes"
+                                class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                Días trabajados pendientes de pago <span
+                                    class="text-xs font-normal text-slate-400">(opcional)</span>
+                            </label>
+                            <input type="number" id="liq_dias_pendientes" min="0" max="30" step="1" value="0"
+                                placeholder="Ej. 10"
+                                class="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-sm">
+                        </div>
+
+                        <div class="pt-2 space-y-3">
+                            <button type="submit"
+                                class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-2.5 px-4 rounded-lg shadow-md shadow-blue-500/30 transform hover:-translate-y-0.5 transition-all duration-200 flex justify-center items-center gap-2">
+                                <i class="bi bi-calculator text-base"></i>
+                                Calcular Liquidación
+                            </button>
+
+                            <button type="button" onclick="window.print()"
+                                class="w-full bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 font-semibold py-2.5 px-4 rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all duration-200 flex justify-center items-center gap-2">
+                                <i class="bi bi-printer text-base"></i>
+                                Imprimir Estimación
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Panel Derecho: Resultados de Liquidación -->
+                <div id="resultados-liquidacion" class="p-6 md:p-8 col-span-2 hidden print:p-0">
+
+                    <!-- Encabezado solo para impresión -->
+                    <div class="hidden print:block w-full mb-8 evitar-quiebre">
+                        <div class="flex justify-between items-center text-[11px] text-black font-sans mb-6">
+                            <span id="liq_print_datetime"></span>
+                            <span>Sueldo-SV - El Salvador</span>
+                        </div>
+
+                        <div class="text-center flex flex-col items-center justify-center">
+                            <img src="ico.png" alt="Logo Sueldo-SV"
+                                class="w-16 h-16 object-contain rounded-2xl border-2 border-blue-600 mb-2 print:border-blue-600" />
+                            <h1 class="text-3xl font-extrabold text-black uppercase tracking-wide mb-1">Sueldo-SV</h1>
+                            <p class="text-lg text-slate-800 mb-4">Estimación de Liquidación e Indemnización</p>
+                            <p class="text-sm text-black font-semibold" id="liq_print_subtitulo"></p>
+                        </div>
+                    </div>
+
+                    <div
+                        class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 border-b border-slate-200 dark:border-slate-700 pb-4 print:hidden">
+                        <div class="flex items-center gap-2.5">
+                            <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
+                                Estimación de Liquidación</h2>
+                            <span id="liq_badge_motivo"
+                                class="bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-bold px-2.5 py-1 rounded-full"></span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btn-copiar-liq"
+                                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 transition-colors">
+                                <i class="bi bi-clipboard text-sm"></i>
+                                <span>Copiar</span>
+                            </button>
+                            <button type="button" id="btn-whatsapp-liq"
+                                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-500/20 transition-colors">
+                                <i class="bi bi-whatsapp text-sm"></i>
+                                <span>WhatsApp</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Total Liquidación -->
+                    <div
+                        class="mb-6 p-5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20 evitar-quiebre">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-100 block">
+                                    Total Bruto Estimado a Recibir
+                                </span>
+                                <p class="text-xs text-blue-100 mt-1" id="liq_antiguedad_texto"></p>
+                            </div>
+                            <span id="r_liq_total" class="text-3xl font-extrabold tracking-tight"></span>
+                        </div>
+                    </div>
+
+                    <!-- Aviso si aplica tope legal o piso de 15 días -->
+                    <div id="liq_aviso_tope"
+                        class="hidden mb-6 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs flex items-start gap-2.5 evitar-quiebre">
+                        <i class="bi bi-exclamation-triangle-fill text-amber-500 text-base mt-0.5 flex-shrink-0"></i>
+                        <p id="liq_aviso_tope_texto" class="leading-relaxed"></p>
+                    </div>
+
+                    <!-- Desglose por rubros -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 evitar-quiebre">
+                        <div
+                            class="bg-white dark:bg-slate-800 p-4 rounded-xl border-2 border-blue-500/80 dark:border-blue-500 shadow-sm print:shadow-none">
+                            <span
+                                class="block text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400"
+                                id="liq_titulo_indemnizacion">Indemnización (Art. 58 CT)</span>
+                            <span class="block text-2xl font-extrabold text-slate-900 dark:text-white mt-1"
+                                id="r_liq_indemnizacion"></span>
+                            <span class="block text-xs text-slate-500 dark:text-slate-400 mt-1"
+                                id="liq_nota_indemnizacion"></span>
+                        </div>
+
+                        <div
+                            class="bg-white dark:bg-slate-800 p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 shadow-sm print:shadow-none">
+                            <span
+                                class="block text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                                Vacación Proporcional (Art. 187)
+                            </span>
+                            <span class="block text-2xl font-extrabold text-slate-900 dark:text-white mt-1"
+                                id="r_liq_vacacion"></span>
+                            <span class="block text-xs text-slate-500 dark:text-slate-400 mt-1"
+                                id="liq_nota_vacacion"></span>
+                        </div>
+
+                        <div
+                            class="bg-white dark:bg-slate-800 p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 shadow-sm print:shadow-none">
+                            <span
+                                class="block text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                                Aguinaldo Proporcional (Art. 198 / 202)
+                            </span>
+                            <span class="block text-2xl font-extrabold text-slate-900 dark:text-white mt-1"
+                                id="r_liq_aguinaldo"></span>
+                            <span class="block text-xs text-slate-500 dark:text-slate-400 mt-1"
+                                id="liq_nota_aguinaldo"></span>
+                        </div>
+
+                        <div
+                            class="bg-white dark:bg-slate-800 p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 shadow-sm print:shadow-none">
+                            <span
+                                class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                Salarios Pendientes de Pago
+                            </span>
+                            <span class="block text-2xl font-extrabold text-slate-900 dark:text-white mt-1"
+                                id="r_liq_pendientes"></span>
+                            <span class="block text-xs text-slate-500 dark:text-slate-400 mt-1"
+                                id="liq_nota_pendientes"></span>
+                        </div>
+                    </div>
+
+                    <!-- Nota Legal -->
+                    <div
+                        class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 space-y-1.5 evitar-quiebre">
+                        <p class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                            <i class="bi bi-info-circle-fill text-blue-600 dark:text-blue-400"></i>
+                            Consideraciones legales y fiscales
+                        </p>
+                        <p>
+                            • La <strong>indemnización legal por despido</strong> y la <strong>prestación por renuncia
+                                voluntaria</strong> (hasta sus topes de ley) están exentas de ISR, ISSS y AFP.
+                        </p>
+                        <p>
+                            • Los <strong>días trabajados pendientes</strong> y la <strong>vacación
+                                proporcional</strong> se muestran en monto bruto y pueden estar sujetos a retenciones de
+                            ley según el total devengado en el período.
+                        </p>
+                        <p>
+                            • Para validar tu liquidación oficial o emitir hoja de cálculo formal, puedes acudir al
+                            <strong>Ministerio de Trabajo y Previsión Social (MTPS)</strong>.
+                        </p>
+                    </div>
+
+                </div>
             </div>
         </div>
 

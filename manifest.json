@@ -50,6 +50,17 @@
                     "sizes": "192x192"
                 }
             ]
+        },
+        {
+            "name": "Simulador de Liquidación",
+            "short_name": "Liquidación",
+            "url": "/#liquidacion",
+            "icons": [
+                {
+                    "src": "/icon-192.png",
+                    "sizes": "192x192"
+                }
+            ]
         }
     ]
 }

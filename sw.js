@@ -20,7 +20,7 @@ const STATIC_CDN_ORIGINS = [
 ];
 
 // Cambia este número cada vez que subas una actualización a Netlify (v1 -> v2 -> v3...)
-const CACHE_NAME = 'sueldo-sv-v1';
+const CACHE_NAME = 'sueldo-sv-v1.1';
 
 // 1. Instalación: precargar archivos base y quedar en espera si ya existe una versión activa
 self.addEventListener('install', (event) => {

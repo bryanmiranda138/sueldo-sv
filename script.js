@@ -62,6 +62,12 @@ const rutasSPA = {
         btnMovil: document.getElementById('btn-calculadora-movil'),
         titulo: 'Sueldo-SV | Calculadora de Salario y Planilla de El Salvador'
     },
+    liquidacion: {
+        vista: document.getElementById('vista-liquidacion'),
+        btnDesktop: document.getElementById('btn-liquidacion'),
+        btnMovil: document.getElementById('btn-liquidacion-movil'),
+        titulo: 'Liquidación e Indemnización (Art. 58) | Sueldo-SV'
+    },
     leyes: {
         vista: document.getElementById('vista-leyes'),
         btnDesktop: document.getElementById('btn-leyes'),
@@ -653,6 +659,295 @@ if (calcForm) {
         };
 
         actualizarBarraDistribucion(ultimoResumenDatos);
+    });
+}
+
+// ==========================================
+// 3.5 SIMULADOR DE LIQUIDACIÓN E INDEMNIZACIÓN (ART. 58 CT)
+// ==========================================
+const liqForm = document.getElementById('liqForm');
+const liqFechaRetiroInput = document.getElementById('liq_fecha_retiro');
+let ultimoResumenLiquidacion = null;
+
+// Preseleccionar la fecha de hoy en "Fecha de retiro"
+if (liqFechaRetiroInput && !liqFechaRetiroInput.value) {
+    const hoyLocal = new Date();
+    const yyyy = hoyLocal.getFullYear();
+    const mm = String(hoyLocal.getMonth() + 1).padStart(2, '0');
+    const dd = String(hoyLocal.getDate()).padStart(2, '0');
+    liqFechaRetiroInput.value = `${yyyy}-${mm}-${dd}`;
+}
+
+function parsearFechaLocal(valorFecha) {
+    const [anio, mes, dia] = valorFecha.split('-').map(Number);
+    return new Date(anio, mes - 1, dia);
+}
+
+function formatearFechaCorta(fecha) {
+    const d = String(fecha.getDate()).padStart(2, '0');
+    const m = String(fecha.getMonth() + 1).padStart(2, '0');
+    const y = fecha.getFullYear();
+    return `${d}/${m}/${y}`;
+}
+
+function calcularDiferenciaDias(inicio, fin) {
+    const MS_DIA = 1000 * 60 * 60 * 24;
+    return Math.max(0, Math.round((fin - inicio) / MS_DIA));
+}
+
+function obtenerTextoAntiguedad(inicio, fin) {
+    let anios = fin.getFullYear() - inicio.getFullYear();
+    let meses = fin.getMonth() - inicio.getMonth();
+    let dias = fin.getDate() - inicio.getDate();
+
+    if (dias < 0) {
+        meses -= 1;
+        const diasMesAnterior = new Date(fin.getFullYear(), fin.getMonth(), 0).getDate();
+        dias += diasMesAnterior;
+    }
+    if (meses < 0) {
+        anios -= 1;
+        meses += 12;
+    }
+
+    const partes = [];
+    if (anios > 0) partes.push(`${anios} ${anios === 1 ? 'año' : 'años'}`);
+    if (meses > 0) partes.push(`${meses} ${meses === 1 ? 'mes' : 'meses'}`);
+    if (dias > 0 || partes.length === 0) partes.push(`${dias} ${dias === 1 ? 'día' : 'días'}`);
+    return { anios, meses, dias, texto: partes.join(', ') };
+}
+
+function generarTextoResumenLiquidacion(d) {
+    const lineas = [
+        '🇸🇻 *Estimación de Liquidación — Sueldo-SV*',
+        `_${d.motivoTexto}_`,
+        '',
+        `• *Salario Mensual Base:* ${formatoDinero.format(d.salario)}`,
+        `• *Período laborado:* ${d.fechaIngresoStr} al ${d.fechaRetiroStr} (${d.antiguedadTexto})`,
+        '',
+        '📋 *Desglose Estimado*',
+        `• ${d.tituloIndemnizacion}: ${formatoDinero.format(d.indemnizacion)}`,
+        `• Vacación Proporcional: ${formatoDinero.format(d.vacacionProp)}`,
+        `• Aguinaldo Proporcional: ${formatoDinero.format(d.aguinaldoProp)}`,
+        `• Salarios Pendientes (${d.diasPendientes} días): ${formatoDinero.format(d.pagoPendientes)}`,
+        '',
+        `💵 *Total Bruto Estimado:* ${formatoDinero.format(d.totalLiquidacion)}`,
+        '',
+        'Calculado en: https://sueldo-sv.netlify.app/#liquidacion'
+    ];
+    return lineas.join('\n');
+}
+
+if (liqForm) {
+    liqForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const motivo = document.getElementById('liq_motivo').value;
+        const salario = parseFloat(document.getElementById('liq_salario').value);
+        const salarioMinimoSector = parseFloat(document.getElementById('liq_sector').value);
+        const fechaIngresoVal = document.getElementById('liq_fecha_ingreso').value;
+        const fechaRetiroVal = document.getElementById('liq_fecha_retiro').value;
+        const diasPendientes = Math.max(0, Math.min(30, parseInt(document.getElementById('liq_dias_pendientes').value, 10) || 0));
+
+        if (isNaN(salario) || salario <= 0) {
+            alert('Por favor ingresa un salario mensual válido.');
+            return;
+        }
+
+        const fechaIngreso = parsearFechaLocal(fechaIngresoVal);
+        const fechaRetiro = parsearFechaLocal(fechaRetiroVal);
+
+        if (fechaRetiro < fechaIngreso) {
+            alert('La fecha de retiro no puede ser anterior a la fecha de ingreso.');
+            return;
+        }
+
+        const diasTotales = calcularDiferenciaDias(fechaIngreso, fechaRetiro);
+        const antiguedad = obtenerTextoAntiguedad(fechaIngreso, fechaRetiro);
+        const aniosFraccion = diasTotales / 365;
+        const cuotaDiaria = salario / 30;
+
+        // 1. INDEMNIZACIÓN O RENUNCIA VOLUNTARIA
+        let indemnizacion = 0;
+        let tituloIndemnizacion = '';
+        let notaIndemnizacion = '';
+        let mensajeAviso = '';
+
+        if (motivo === 'despido') {
+            tituloIndemnizacion = 'Indemnización (Art. 58 CT)';
+            const topeMensual = salarioMinimoSector * 4;
+            const salarioBaseIndem = Math.min(salario, topeMensual);
+            const calculoProporcional = salarioBaseIndem * aniosFraccion;
+            const minimo15Dias = (salarioBaseIndem / 30) * 15;
+
+            indemnizacion = Math.max(calculoProporcional, minimo15Dias);
+
+            if (calculoProporcional < minimo15Dias) {
+                notaIndemnizacion = 'Aplicado piso legal mínimo de 15 días (Art. 58 CT).';
+                mensajeAviso = `Como el cálculo proporcional (${formatoDinero.format(calculoProporcional)}) es menor a 15 días de salario, el Art. 58 garantiza un mínimo de ${formatoDinero.format(minimo15Dias)}.`;
+            } else {
+                notaIndemnizacion = `30 días por año sobre base de ${formatoDinero.format(salarioBaseIndem)} (${diasTotales} días).`;
+            }
+
+            if (salario > topeMensual) {
+                const avisoTope = `Tu salario supera el tope legal de 4 salarios mínimos del sector (${formatoDinero.format(topeMensual)}). Conforme al Art. 58 CT, la indemnización se calcula sobre ese límite máximo.`;
+                mensajeAviso = mensajeAviso ? `${avisoTope} ${mensajeAviso}` : avisoTope;
+            }
+        } else {
+            tituloIndemnizacion = 'Prestación por Renuncia Voluntaria';
+            const fechaDosAnios = new Date(fechaIngreso.getFullYear() + 2, fechaIngreso.getMonth(), fechaIngreso.getDate());
+
+            if (fechaRetiro >= fechaDosAnios) {
+                const topeMensual = salarioMinimoSector * 2;
+                const salarioBaseRenuncia = Math.min(salario, topeMensual);
+                indemnizacion = (salarioBaseRenuncia / 2) * aniosFraccion; // 15 días por año
+                notaIndemnizacion = `15 días por año sobre base de ${formatoDinero.format(salarioBaseRenuncia)} (requiere preaviso de ley).`;
+
+                if (salario > topeMensual) {
+                    mensajeAviso = `Para renuncia voluntaria aplica el tope legal de 2 salarios mínimos del sector (${formatoDinero.format(topeMensual)}).`;
+                }
+            } else {
+                indemnizacion = 0;
+                notaIndemnizacion = 'No aplica: requiere al menos 2 años continuos de servicio.';
+                mensajeAviso = 'Con menos de 2 años de antigüedad, la renuncia voluntaria no genera prestación económica adicional; solo corresponden vacación y aguinaldo proporcionales y días pendientes.';
+            }
+        }
+
+        // 2. VACACIÓN PROPORCIONAL (Art. 187 CT: 15 días + 30% prima desde último aniversario)
+        let ultimoAniversario = new Date(fechaRetiro.getFullYear(), fechaIngreso.getMonth(), fechaIngreso.getDate());
+        if (ultimoAniversario > fechaRetiro) {
+            ultimoAniversario = new Date(fechaRetiro.getFullYear() - 1, fechaIngreso.getMonth(), fechaIngreso.getDate());
+        }
+        if (ultimoAniversario < fechaIngreso) {
+            ultimoAniversario = new Date(fechaIngreso);
+        }
+
+        const diasCicloVacacion = Math.min(calcularDiferenciaDias(ultimoAniversario, fechaRetiro), 365);
+        const vacacionAnualCompleta = cuotaDiaria * 15 * 1.30;
+        const vacacionProp = (vacacionAnualCompleta / 365) * diasCicloVacacion;
+
+        // 3. AGUINALDO PROPORCIONAL (Ciclo 12 dic - 11 dic, Art. 198 y 202 CT)
+        const dic12AnioRetiro = new Date(fechaRetiro.getFullYear(), 11, 12);
+        let inicioCicloAguinaldo = fechaRetiro > dic12AnioRetiro
+            ? dic12AnioRetiro
+            : new Date(fechaRetiro.getFullYear() - 1, 11, 12);
+
+        if (fechaIngreso > inicioCicloAguinaldo) {
+            inicioCicloAguinaldo = new Date(fechaIngreso);
+        }
+
+        const diasCicloAguinaldo = Math.min(calcularDiferenciaDias(inicioCicloAguinaldo, fechaRetiro), 365);
+        let diasBaseAguinaldo = 15;
+        if (antiguedad.anios >= 10) diasBaseAguinaldo = 21;
+        else if (antiguedad.anios >= 3) diasBaseAguinaldo = 19;
+
+        const aguinaldoProp = ((cuotaDiaria * diasBaseAguinaldo) / 365) * diasCicloAguinaldo;
+
+        // 4. SALARIOS PENDIENTES DE PAGO
+        const pagoPendientes = cuotaDiaria * diasPendientes;
+        const totalLiquidacion = indemnizacion + vacacionProp + aguinaldoProp + pagoPendientes;
+
+        // --- RENDERIZAR RESULTADOS ---
+        const panelResultados = document.getElementById('resultados-liquidacion');
+        panelResultados.classList.remove('hidden');
+        panelResultados.classList.remove('animate-fade-in-up');
+        void panelResultados.offsetWidth;
+        panelResultados.classList.add('animate-fade-in-up');
+
+        const motivoTexto = motivo === 'despido' ? 'Despido Injustificado (Art. 58 CT)' : 'Renuncia Voluntaria';
+        document.getElementById('liq_badge_motivo').textContent = motivo === 'despido' ? 'Art. 58 CT' : 'Renuncia Voluntaria';
+        document.getElementById('liq_antiguedad_texto').textContent = `Antigüedad: ${antiguedad.texto} (${diasTotales} días laborados)`;
+        document.getElementById('r_liq_total').textContent = formatoDinero.format(totalLiquidacion);
+
+        document.getElementById('liq_titulo_indemnizacion').textContent = tituloIndemnizacion;
+        document.getElementById('r_liq_indemnizacion').textContent = formatoDinero.format(indemnizacion);
+        document.getElementById('liq_nota_indemnizacion').textContent = notaIndemnizacion;
+
+        document.getElementById('r_liq_vacacion').textContent = formatoDinero.format(vacacionProp);
+        document.getElementById('liq_nota_vacacion').textContent = `${diasCicloVacacion} días desde ${formatearFechaCorta(ultimoAniversario)} (15 días + 30%).`;
+
+        document.getElementById('r_liq_aguinaldo').textContent = formatoDinero.format(aguinaldoProp);
+        document.getElementById('liq_nota_aguinaldo').textContent = `${diasCicloAguinaldo} días desde ${formatearFechaCorta(inicioCicloAguinaldo)} (base ${diasBaseAguinaldo} días).`;
+
+        document.getElementById('r_liq_pendientes').textContent = formatoDinero.format(pagoPendientes);
+        document.getElementById('liq_nota_pendientes').textContent = diasPendientes > 0
+            ? `${diasPendientes} ${diasPendientes === 1 ? 'día' : 'días'} × ${formatoDinero.format(cuotaDiaria)}/día.`
+            : 'Sin días pendientes registrados.';
+
+        // Aviso de tope o piso legal
+        const avisoEl = document.getElementById('liq_aviso_tope');
+        const avisoTextoEl = document.getElementById('liq_aviso_tope_texto');
+        if (avisoEl && avisoTextoEl) {
+            if (mensajeAviso) {
+                avisoTextoEl.textContent = mensajeAviso;
+                avisoEl.classList.remove('hidden');
+            } else {
+                avisoEl.classList.add('hidden');
+            }
+        }
+
+        // Subtítulo para impresión
+        const printSub = document.getElementById('liq_print_subtitulo');
+        
+        if (printSub) {
+            printSub.textContent = `${motivoTexto} | Ingreso: ${formatearFechaCorta(fechaIngreso)} — Retiro: ${formatearFechaCorta(fechaRetiro)}`;
+        }
+
+        ultimoResumenLiquidacion = {
+            motivoTexto,
+            salario,
+            fechaIngresoStr: formatearFechaCorta(fechaIngreso),
+            fechaRetiroStr: formatearFechaCorta(fechaRetiro),
+            antiguedadTexto: antiguedad.texto,
+            tituloIndemnizacion,
+            indemnizacion,
+            vacacionProp,
+            aguinaldoProp,
+            diasPendientes,
+            pagoPendientes,
+            totalLiquidacion
+        };
+    });
+}
+
+const btnCopiarLiq = document.getElementById('btn-copiar-liq');
+const btnWhatsappLiq = document.getElementById('btn-whatsapp-liq');
+
+if (btnCopiarLiq) {
+    btnCopiarLiq.addEventListener('click', async () => {
+        if (!ultimoResumenLiquidacion) return;
+        const texto = generarTextoResumenLiquidacion(ultimoResumenLiquidacion);
+
+        try {
+            await navigator.clipboard.writeText(texto);
+        } catch (_) {
+            const temp = document.createElement('textarea');
+            temp.value = texto;
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+        }
+
+        const original = btnCopiarLiq.innerHTML;
+        btnCopiarLiq.innerHTML = '<i class="bi bi-check2-circle text-sm text-emerald-600 dark:text-emerald-400"></i><span>¡Copiado!</span>';
+        btnCopiarLiq.disabled = true;
+
+        setTimeout(() => {
+            btnCopiarLiq.innerHTML = original;
+            btnCopiarLiq.disabled = false;
+        }, 2200);
+    });
+}
+
+if (btnWhatsappLiq) {
+    btnWhatsappLiq.addEventListener('click', () => {
+        if (!ultimoResumenLiquidacion) return;
+        const texto = generarTextoResumenLiquidacion(ultimoResumenLiquidacion);
+        window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener,noreferrer');
     });
 }
 
