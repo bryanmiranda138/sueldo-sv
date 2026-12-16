@@ -401,18 +401,24 @@ if (selectPeriodoInverso) {
 
 // Convierte un Salario Líquido Mensual deseado a su Salario Bruto Mensual exacto (El Salvador)
 function calcularBrutoDesdeLiquido(liquidoMensualDeseado) {
+    // 1. Invertir tramos de ISR (Decreto Ejecutivo N.° 10)
+    // Tramo I:   SG <= 550.00             -> liquido <= 550.00
+    // Tramo II:  550.00 < SG <= 895.24    -> liquido = 0.90*SG + 37.33   (hasta 843.046)
+    // Tramo III: 895.24 < SG <= 2038.10   -> liquido = 0.80*SG + 119.048 (hasta 1749.528)
+    // Tramo IV:  SG > 2038.10             -> liquido = 0.70*SG + 322.86
     let salarioGravado;
 
-    if (liquidoMensualDeseado <= 472.00) {
+    if (liquidoMensualDeseado <= 550.00) {
         salarioGravado = liquidoMensualDeseado;
-    } else if (liquidoMensualDeseado <= 835.246) {
-        salarioGravado = (liquidoMensualDeseado - 29.53) / 0.90;
+    } else if (liquidoMensualDeseado <= 843.046) {
+        salarioGravado = (liquidoMensualDeseado - 37.33) / 0.90;
     } else if (liquidoMensualDeseado <= 1749.528) {
         salarioGravado = (liquidoMensualDeseado - 119.048) / 0.80;
     } else {
         salarioGravado = (liquidoMensualDeseado - 322.86) / 0.70;
     }
 
+    // 2. Invertir ISSS (3%, techo $1,000) y AFP (7.25%, techo $7,045.06)
     let brutoExacto;
     const TECHO_ISSS_DESCUENTO = 30.00;
     const TECHO_AFP_DESCUENTO = 7045.06 * 0.0725; // 510.76685
@@ -503,10 +509,10 @@ if (calcForm) {
         const salarioGravado = totalDevengado - isss - afp;
         let renta = 0;
 
-        if (salarioGravado <= 472.00) {
+        if (salarioGravado <= 550.00) {
             renta = 0;
         } else if (salarioGravado <= 895.24) {
-            renta = ((salarioGravado - 472.00) * 0.10) + 17.67;
+            renta = ((salarioGravado - 550.00) * 0.10) + 17.67;
         } else if (salarioGravado <= 2038.10) {
             renta = ((salarioGravado - 895.24) * 0.20) + 60.00;
         } else {
@@ -549,7 +555,8 @@ if (calcForm) {
         const pagoVacacion15Dias = cuotaDiaria * 15;
         const primaVacacion = pagoVacacion15Dias * 0.30;
         const vacacionTotalBruta = pagoVacacion15Dias + primaVacacion;
-        const quincena25 = salarioBase / 2;
+        const aplicaQ25 = salarioBase <= 1500.00;
+        const quincena25 = aplicaQ25 ? salarioBase / 2 : 0;
 
         // --- RENDERIZAR RESULTADOS ---
         const resultados = document.getElementById('resultados');
@@ -628,7 +635,9 @@ if (calcForm) {
         document.getElementById('nota_aguinaldo').textContent = notaAguinaldo;
         document.getElementById('r_aguinaldo').textContent = formatoDinero.format(aguinaldoBruto);
         document.getElementById('r_vacacion').textContent = formatoDinero.format(vacacionTotalBruta);
-        document.getElementById('r_q25').textContent = formatoDinero.format(quincena25);
+        document.getElementById('r_q25').textContent = aplicaQ25
+            ? formatoDinero.format(quincena25)
+            : 'No aplica (> $1,500)';
 
         // --- DATOS PARA LA BOLETA DE IMPRESIÓN ---
         if (fechaInput) {
@@ -888,7 +897,7 @@ if (liqForm) {
 
         // Subtítulo para impresión
         const printSub = document.getElementById('liq_print_subtitulo');
-        
+
         if (printSub) {
             printSub.textContent = `${motivoTexto} | Ingreso: ${formatearFechaCorta(fechaIngreso)} — Retiro: ${formatearFechaCorta(fechaRetiro)}`;
         }

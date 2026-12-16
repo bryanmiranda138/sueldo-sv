@@ -130,7 +130,7 @@
               "name": "¿Cómo se calculan los descuentos de ISSS, AFP y Renta en El Salvador?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Al salario devengado se le descuenta el 3% de ISSS (hasta un techo cotizable de $1,000.00) y el 7.25% de AFP (hasta un techo de $7,045.06). Sobre el salario gravado resultante se aplican los 4 tramos oficiales del ISR del Ministerio de Hacienda, quedando exentos los montos gravados de hasta $472.00 mensuales."
+                "text": "Al salario devengado se le descuenta el 3% de ISSS (hasta un techo cotizable de $1,000.00) y el 7.25% de AFP (hasta un techo de $7,045.06). Sobre el salario gravado resultante se aplican los 4 tramos oficiales del ISR del Ministerio de Hacienda (Decreto Ejecutivo N.° 10), quedando exentos los montos gravados de hasta $550.00 mensuales."
               }
             },
             {
@@ -938,14 +938,19 @@
                                         id="r_vacacion"></span>
                                 </div>
 
-                                <div class="flex justify-between items-center">
+                                <div
+                                    class="flex justify-between items-center pt-2 border-t border-slate-100 dark:border-slate-700">
                                     <div>
-                                        <span class="font-bold text-slate-800 dark:text-slate-100 block">Quincena
-                                            25</span>
-                                        <span class="text-xs text-blue-600 dark:text-blue-400 font-medium">Solo en
-                                            Enero*</span>
+                                        <span class="block text-slate-700 dark:text-slate-200 font-medium">
+                                            Quincena 25 <span
+                                                class="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">(Decreto
+                                                N.° 499)</span>
+                                        </span>
+                                        <span class="block text-[11px] text-slate-400">
+                                            50% del salario • Aplica hasta $1,500.00 (exenta de descuentos)
+                                        </span>
                                     </div>
-                                    <span class="font-extrabold text-emerald-600 dark:text-emerald-400"
+                                    <span class="font-bold text-emerald-600 dark:text-emerald-400 text-right"
                                         id="r_q25"></span>
                                 </div>
                             </div>
@@ -992,11 +997,10 @@
                         <li><strong>Fondo de Pensiones (AFP):</strong> Se descuenta el <strong>7.25%</strong> de tu
                             salario bruto. Estos fondos son administrados por las Administradoras de Fondos de Pensiones
                             y se destinan a tu cuenta de ahorro individual para garantizar tu futura jubilación.</li>
-                        <li><strong>Impuesto Sobre la Renta (ISR):</strong> Este es un tributo progresivo regulado por
-                            el Ministerio de Hacienda. Se calcula exclusivamente sobre el salario gravado (lo que queda
-                            después de restar ISSS y AFP). Actualmente, los salarios gravados inferiores a $472.00
-                            mensuales están exentos de este pago, mientras que los salarios superiores se dividen en
-                            diferentes tramos de retención.</li>
+                        <li><strong>Impuesto Sobre la Renta (ISR):</strong> El cálculo del ISR aplica la tabla vigente
+                            del Ministerio de Hacienda (Decreto Ejecutivo N.° 10), donde el Tramo I exento cubre hasta
+                            $550.00 de salario gravado mensual (tras restar ISSS y AFP). A partir de $550.01 se aplican
+                            los tramos progresivos del 10%, 20% y 30% más su cuota fija.</li>
                     </ul>
 
                     <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 mt-6">Beneficios y Prestaciones
@@ -1008,7 +1012,14 @@
                         anual (que varía según tus años de antigüedad en la empresa) y la <strong>Prima
                             Vacacional</strong> (30% adicional sobre 15 días de salario).
                     </p>
+                    <p><b>Sobre la Quincena 25 (Ley Especial — Decreto Legislativo N.° 499):</b> Consiste en un pago
+                        complementario anual equivalente al 50% del salario mensual para trabajadores que devenguen
+                        hasta $1,500.00, libre de ISSS, AFP e ISR, pagadero entre el 15 y el 25 de enero (obligatoria en
+                        el sector público desde 2026 y en el sector privado desde enero de 2027).</p>
 
+                    <p><b>Sobre salarios mínimos de referencia: </b>Las tarifas oficiales vigentes (Decretos Ejecutivos
+                        N.° 11 y 12) son $408.80 para Comercio, Servicios e Industria; $402.32 para Maquila Textil;
+                        $305.23 para Caña y Beneficios de Café; y $272.53 para el sector Agropecuario.</p>
                     <div
                         class="bg-blue-50 dark:bg-slate-900/50 p-5 rounded-xl border border-blue-100 dark:border-slate-700/50 mt-8">
                         <h4 class="font-bold text-slate-800 dark:text-slate-100 mb-2 flex items-center gap-2">
@@ -1296,137 +1307,337 @@
         <!-- VISTA 2: LEYES LABORALES (EL SALVADOR)         -->
         <!-- ============================================== -->
         <div id="vista-leyes"
-            class="hidden bg-white dark:bg-slate-800 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-none p-6 md:p-8 border border-slate-100 dark:border-slate-700 transition-colors duration-300">
-            <h1
-                class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 mb-6 border-b border-slate-200 dark:border-slate-700 pb-3 tracking-tight">
-                Marco Legal (El Salvador)</h1>
+            class="hidden bg-white dark:bg-slate-800 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-100 dark:border-slate-700 p-6 md:p-10 transition-colors duration-300">
 
-            <div class="space-y-8">
+            <div class="border-b border-slate-200 dark:border-slate-700 pb-6 mb-8">
+                <span
+                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 mb-3">
+                    <i class="bi bi-book-half"></i> Marco Legal Vigente — El Salvador
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    Guía de Leyes Laborales y Tributarias (SV)
+                </h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-3xl leading-relaxed">
+                    Referencia técnica de las tasas, techos salariales, tablas de retención y prestaciones utilizadas
+                    por los motores de cálculo de <strong>Sueldo-SV</strong>.
+                </p>
+            </div>
+
+            <div class="space-y-10">
+
+                <!-- 1. ISSS Y AFP -->
                 <section>
-                    <h3 class="text-lg font-bold text-blue-600 dark:text-blue-400 mb-3 flex items-center gap-2">
-                        <i class="bi bi-file-earmark-ruled text-xl"></i> Descuentos de Ley
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-4">
+                        <span
+                            class="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">1</span>
+                        Seguridad Social (ISSS) y Pensiones (AFP)
                     </h3>
-                    <ul class="space-y-3 text-slate-600 dark:text-slate-300">
-                        <li class="flex gap-2">
-                            <span class="text-blue-500 dark:text-blue-400 mt-1">•</span>
-                            <span><strong class="text-slate-800 dark:text-slate-100">ISSS (Seguro Social):</strong>
-                                Empleado aporta 3%, Patrono 7.5%. Límite máximo cotizable: $1,000.</span>
-                        </li>
-                        <li class="flex gap-2">
-                            <span class="text-blue-500 dark:text-blue-400 mt-1">•</span>
-                            <span><strong class="text-slate-800 dark:text-slate-100">AFP (Pensiones):</strong> Empleado
-                                aporta 7.25%, Patrono 8.75%. Techo salarial de $7,045.06.</span>
-                        </li>
-                        <li class="flex gap-2">
-                            <span class="text-blue-500 dark:text-blue-400 mt-1">•</span>
-                            <div class="w-full">
-                                <strong class="text-slate-800 dark:text-slate-100">Renta (ISR):</strong>
-                                <span class="text-slate-600 dark:text-slate-300">Calculado sobre el salario gravado
-                                    (Salario - ISSS - AFP) aplicando los 4 tramos de Hacienda:</span>
-                                <div
-                                    class="mt-4 bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div
-                                        class="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-transparent dark:border-slate-700">
-                                        <span class="block font-bold text-slate-800 dark:text-slate-100">Tramo I <span
-                                                class="text-xs font-normal text-slate-500 dark:text-slate-400 ml-1">(Hasta
-                                                $472.00)</span></span>
-                                        <span
-                                            class="text-sm text-emerald-600 dark:text-emerald-400 font-semibold mt-1 block">Sin
-                                            retención (Exento)</span>
-                                    </div>
-                                    <div
-                                        class="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-transparent dark:border-slate-700">
-                                        <span class="block font-bold text-slate-800 dark:text-slate-100">Tramo II <span
-                                                class="text-xs font-normal text-slate-500 dark:text-slate-400 ml-1">($472.01
-                                                a $895.24)</span></span>
-                                        <span
-                                            class="text-sm text-blue-600 dark:text-blue-400 font-semibold mt-1 block">10%
-                                            sobre el exceso de $472.00 + $17.67</span>
-                                    </div>
-                                    <div
-                                        class="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-transparent dark:border-slate-700">
-                                        <span class="block font-bold text-slate-800 dark:text-slate-100">Tramo III <span
-                                                class="text-xs font-normal text-slate-500 dark:text-slate-400 ml-1">($895.25
-                                                a $2,038.10)</span></span>
-                                        <span
-                                            class="text-sm text-blue-600 dark:text-blue-400 font-semibold mt-1 block">20%
-                                            sobre el exceso de $895.24 + $60.00</span>
-                                    </div>
-                                    <div
-                                        class="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-transparent dark:border-slate-700">
-                                        <span class="block font-bold text-slate-800 dark:text-slate-100">Tramo IV <span
-                                                class="text-xs font-normal text-slate-500 dark:text-slate-400 ml-1">($2,038.11
-                                                en adelante)</span></span>
-                                        <span
-                                            class="text-sm text-blue-600 dark:text-blue-400 font-semibold mt-1 block">30%
-                                            sobre el exceso de $2,038.10 + $288.57</span>
-                                    </div>
-                                </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div
+                            class="p-5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-slate-800 dark:text-slate-100">ISSS (Régimen de Salud)</h4>
+                                <span
+                                    class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">Techo:
+                                    $1,000.00</span>
                             </div>
-                        </li>
-                    </ul>
-                </section>
+                            <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
+                                <li>• <strong>Aporte Trabajador:</strong> 3.00% (descuento máximo mensual de
+                                    <strong>$30.00</strong>).
+                                </li>
+                                <li>• <strong>Aporte Patronal:</strong> 7.50% (máximo mensual de
+                                    <strong>$75.00</strong>).
+                                </li>
+                                <li>• Base legal: Art. 29 de la Ley del Seguro Social.</li>
+                            </ul>
+                        </div>
 
-                <section>
-                    <h3 class="text-lg font-bold text-blue-600 dark:text-blue-400 mb-3 flex items-center gap-2">
-                        <i class="bi bi-calendar-check text-xl"></i> Prestaciones Anuales
-                    </h3>
-                    <ul class="space-y-3 text-slate-600 dark:text-slate-300">
-                        <li class="flex gap-2">
-                            <span class="text-blue-500 dark:text-blue-400 mt-1">•</span>
-                            <span><strong class="text-slate-800 dark:text-slate-100">Vacaciones:</strong> Derecho a 15
-                                días de salario más una prima del 30% adicional sobre esos 15 días (Art. 177, Código de
-                                Trabajo).</span>
-                        </li>
-                        <li class="flex gap-2">
-                            <span class="text-blue-500 dark:text-blue-400 mt-1">•</span>
-                            <span><strong class="text-slate-800 dark:text-slate-100">Aguinaldo:</strong> 1 a 3 años = 15
-                                días | 3 a 10 años = 19 días | 10+ años = 21 días (Art. 198).</span>
-                        </li>
-                        <li class="flex gap-2">
-                            <span class="text-blue-500 dark:text-blue-400 mt-1">•</span>
-                            <span><strong class="text-slate-800 dark:text-slate-100">Quincena 25:</strong> Beneficio
-                                extra-ley (corporativo) que otorgan algunas empresas usualmente en el mes de
-                                Enero.</span>
-                        </li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h3 class="text-lg font-bold text-blue-600 dark:text-blue-400 mb-3 flex items-center gap-2">
-                        <i class="bi bi-clock-history text-xl"></i> Cálculo de Horas Extras
-                    </h3>
-                    <p
-                        class="text-sm text-slate-500 dark:text-slate-400 mb-4 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg border border-slate-100 dark:border-slate-700">
-                        Para el cálculo estándar se asume una jornada diurna de 8 horas diarias y un mes de 30 días.</p>
-                    <div
-                        class="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div
-                            class="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-transparent dark:border-slate-700">
-                            <span class="block font-bold text-slate-800 dark:text-slate-100">Hora Extra Diurna</span>
-                            <span class="text-sm text-blue-600 dark:text-blue-400 font-semibold mt-1 block">Salario base
-                                por hora × 2.00</span>
-                        </div>
-                        <div
-                            class="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-transparent dark:border-slate-700">
-                            <span class="block font-bold text-slate-800 dark:text-slate-100">Hora Extra Nocturna</span>
-                            <span class="text-sm text-blue-600 dark:text-blue-400 font-semibold mt-1 block">Salario base
-                                por hora × 2.25</span>
-                        </div>
-                        <div
-                            class="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-transparent dark:border-slate-700">
-                            <span class="block font-bold text-slate-800 dark:text-slate-100">Día Libre (Diurna)</span>
-                            <span class="text-sm text-blue-600 dark:text-blue-400 font-semibold mt-1 block">Salario base
-                                por hora × 1.50</span>
-                        </div>
-                        <div
-                            class="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-transparent dark:border-slate-700">
-                            <span class="block font-bold text-slate-800 dark:text-slate-100">Día Libre (Nocturna)</span>
-                            <span class="text-sm text-blue-600 dark:text-blue-400 font-semibold mt-1 block">Salario base
-                                por hora × 1.75</span>
+                            class="p-5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-slate-800 dark:text-slate-100">AFP (Sistema de Pensiones)</h4>
+                                <span
+                                    class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">Techo:
+                                    $7,045.06</span>
+                            </div>
+                            <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
+                                <li>• <strong>Aporte Trabajador:</strong> 7.25% del ingreso base de cotización.</li>
+                                <li>• <strong>Aporte Patronal:</strong> 8.75% (total cotización combinada: 16%).</li>
+                                <li>• Base legal: Ley Integral del Sistema de Pensiones.</li>
+                            </ul>
                         </div>
                     </div>
                 </section>
+
+                <!-- 2. TABLA DE RETENCIÓN ISR (DECRETO 10) -->
+                <section>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                        <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                            <span
+                                class="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">2</span>
+                            Tabla Mensual de Retención del ISR
+                        </h3>
+                        <span
+                            class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/40 px-3 py-1 rounded-full self-start sm:self-auto">
+                            Decreto Ejecutivo N.° 10 (Tramo exento: $550.00)
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+                        Se aplica sobre el <strong>Salario Gravado</strong> (Total Devengado incluyendo horas extras,
+                        menos ISSS y AFP).
+                    </p>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                        <table class="w-full text-sm text-left">
+                            <thead
+                                class="bg-slate-100 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 text-xs uppercase">
+                                <tr>
+                                    <th class="px-4 py-3 font-bold">Tramo</th>
+                                    <th class="px-4 py-3 font-bold">Desde</th>
+                                    <th class="px-4 py-3 font-bold">Hasta</th>
+                                    <th class="px-4 py-3 font-bold">% a Aplicar</th>
+                                    <th class="px-4 py-3 font-bold">Sobre Exceso de</th>
+                                    <th class="px-4 py-3 font-bold">Cuota Fija</th>
+                                </tr>
+                            </thead>
+                            <tbody
+                                class="divide-y divide-slate-200 dark:divide-slate-700 text-slate-700 dark:text-slate-300">
+                                <tr class="bg-emerald-50/50 dark:bg-emerald-900/10">
+                                    <td class="px-4 py-3 font-bold text-emerald-700 dark:text-emerald-400">I Tramo</td>
+                                    <td class="px-4 py-3">$0.01</td>
+                                    <td class="px-4 py-3 font-semibold">$550.00</td>
+                                    <td class="px-4 py-3 font-bold text-emerald-700 dark:text-emerald-400">Exento</td>
+                                    <td class="px-4 py-3">—</td>
+                                    <td class="px-4 py-3">$0.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 font-bold">II Tramo</td>
+                                    <td class="px-4 py-3">$550.01</td>
+                                    <td class="px-4 py-3">$895.24</td>
+                                    <td class="px-4 py-3 font-semibold">10%</td>
+                                    <td class="px-4 py-3">$550.00</td>
+                                    <td class="px-4 py-3">$17.67</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 font-bold">III Tramo</td>
+                                    <td class="px-4 py-3">$895.25</td>
+                                    <td class="px-4 py-3">$2,038.10</td>
+                                    <td class="px-4 py-3 font-semibold">20%</td>
+                                    <td class="px-4 py-3">$895.24</td>
+                                    <td class="px-4 py-3">$60.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 font-bold">IV Tramo</td>
+                                    <td class="px-4 py-3">$2,038.11</td>
+                                    <td class="px-4 py-3">En adelante</td>
+                                    <td class="px-4 py-3 font-semibold">30%</td>
+                                    <td class="px-4 py-3">$2,038.10</td>
+                                    <td class="px-4 py-3">$288.57</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 3. SALARIOS MÍNIMOS VIGENTES -->
+                <section>
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-4">
+                        <span
+                            class="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">3</span>
+                        Salarios Mínimos Vigentes por Sector (Decretos N.° 11 y 12)
+                    </h3>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                        <table class="w-full text-sm text-left">
+                            <thead
+                                class="bg-slate-100 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 text-xs uppercase">
+                                <tr>
+                                    <th class="px-4 py-3 font-bold">Sector Económico</th>
+                                    <th class="px-4 py-3 font-bold">Mensual</th>
+                                    <th class="px-4 py-3 font-bold">Tope Indemnización (4x)</th>
+                                    <th class="px-4 py-3 font-bold">Tope Renuncia (2x)</th>
+                                </tr>
+                            </thead>
+                            <tbody
+                                class="divide-y divide-slate-200 dark:divide-slate-700 text-slate-700 dark:text-slate-300">
+                                <tr>
+                                    <td class="px-4 py-3 font-medium">Comercio, Servicios, Industria e Ingenios</td>
+                                    <td class="px-4 py-3 font-bold text-blue-600 dark:text-blue-400">$408.80</td>
+                                    <td class="px-4 py-3">$1,635.20</td>
+                                    <td class="px-4 py-3">$817.60</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 font-medium">Maquila Textil y Confección</td>
+                                    <td class="px-4 py-3 font-bold text-blue-600 dark:text-blue-400">$402.32</td>
+                                    <td class="px-4 py-3">$1,609.28</td>
+                                    <td class="px-4 py-3">$804.64</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 font-medium">Recolección de Caña y Beneficios de Café</td>
+                                    <td class="px-4 py-3 font-bold text-blue-600 dark:text-blue-400">$305.23</td>
+                                    <td class="px-4 py-3">$1,220.92</td>
+                                    <td class="px-4 py-3">$610.46</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 font-medium">Agropecuario y Recolección de Café</td>
+                                    <td class="px-4 py-3 font-bold text-blue-600 dark:text-blue-400">$272.53</td>
+                                    <td class="px-4 py-3">$1,090.12</td>
+                                    <td class="px-4 py-3">$545.06</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 4. HORAS EXTRAS -->
+                <section>
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-4">
+                        <span
+                            class="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">4</span>
+                        Horas Extras y Recargos (Art. 169 y 175 CT)
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                        <div
+                            class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+                            <span class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase">Extra
+                                Diurna</span>
+                            <p class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">x2.00</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">100% de recargo sobre hora
+                                ordinaria (6:00 a.m. – 7:00 p.m.).</p>
+                        </div>
+                        <div
+                            class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+                            <span class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase">Extra
+                                Nocturna</span>
+                            <p class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">x2.25</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">100% extra + 25% nocturnidad
+                                (7:00 p.m. – 6:00 a.m.).</p>
+                        </div>
+                        <div
+                            class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+                            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase">Día Libre
+                                Diurna</span>
+                            <p class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">x1.50</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">50% de recargo adicional más día
+                                compensatorio.</p>
+                        </div>
+                        <div
+                            class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+                            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase">Día Libre
+                                Nocturna</span>
+                            <p class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">x1.75</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Recargo en día de descanso
+                                semanal + 25% nocturnidad.</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">
+                        * Las horas extras trabajadas se suman al <strong>Total Devengado</strong> mensual para calcular
+                        ISSS, AFP e ISR, pero no alteran el salario básico sobre el que se calculan aguinaldo o
+                        vacaciones.
+                    </p>
+                </section>
+
+                <!-- 5. PRESTACIONES ANUALES Y QUINCENA 25 -->
+                <section>
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-4">
+                        <span
+                            class="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">5</span>
+                        Prestaciones Anuales y Quincena 25
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div
+                            class="p-5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+                            <h4 class="font-bold text-slate-800 dark:text-slate-100 mb-2">Aguinaldo (Art. 198 y 202 CT)
+                            </h4>
+                            <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 leading-relaxed">
+                                <li>• <strong>Menos de 1 año:</strong> Proporcional a 15 días.</li>
+                                <li>• <strong>1 a menos de 3 años:</strong> 15 días de salario.</li>
+                                <li>• <strong>3 a menos de 10 años:</strong> 19 días de salario.</li>
+                                <li>• <strong>10 años o más:</strong> 21 días de salario.</li>
+                                <li>• <strong>Tratamiento fiscal:</strong> No paga ISSS ni AFP. Regla general exenta de
+                                    ISR hasta 2 salarios mínimos ($817.60); decreto transitorio 2026 exento hasta
+                                    $1,500.00.</li>
+                            </ul>
+                        </div>
+
+                        <div
+                            class="p-5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+                            <h4 class="font-bold text-slate-800 dark:text-slate-100 mb-2">Vacación Anual (Art. 177 y 187
+                                CT)</h4>
+                            <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 leading-relaxed">
+                                <li>• <strong>Descanso remunerado:</strong> 15 días al cumplir un año continuo (mínimo
+                                    200 días laborados).</li>
+                                <li>• <strong>Prima vacacional:</strong> Recargo adicional del <strong>30%</strong>
+                                    sobre los 15 días de salario.</li>
+                                <li>• <strong>Proporcional:</strong> En caso de despido injustificado o terminación con
+                                    responsabilidad patronal, se paga proporcional al tiempo trabajado desde el último
+                                    aniversario.</li>
+                            </ul>
+                        </div>
+
+                        <div
+                            class="p-5 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/60">
+                            <h4 class="font-bold text-blue-900 dark:text-blue-200 mb-2">Ley Quincena 25 (Decreto N.°
+                                499)</h4>
+                            <ul class="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 leading-relaxed">
+                                <li>• <strong>Monto:</strong> Pago complementario anual equivalente al <strong>50% del
+                                        salario mensual</strong>.</li>
+                                <li>• <strong>Requisitos:</strong> Aplica a salarios mensuales de <strong>hasta
+                                        $1,500.00</strong>; se paga entre el 15 y el 25 de enero.</li>
+                                <li>• <strong>Exención:</strong> Libre de ISR, ISSS y AFP e inembargable.</li>
+                                <li>• <strong>Vigencia:</strong> Obligatoria en sector público desde 2026; voluntaria en
+                                    2026 y obligatoria desde <strong>enero de 2027</strong> para el sector privado.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. LIQUIDACIÓN E INDEMNIZACIÓN -->
+                <section>
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-4">
+                        <span
+                            class="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-extrabold">6</span>
+                        Liquidación, Indemnización y Renuncia Voluntaria
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div
+                            class="p-5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+                            <h4 class="font-bold text-slate-800 dark:text-slate-100 mb-2">Despido Injustificado (Art. 58
+                                CT)</h4>
+                            <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 leading-relaxed">
+                                <li>• <strong>Fórmula:</strong> 30 días de salario básico por cada año de servicio y
+                                    proporcional por fracciones de año.</li>
+                                <li>• <strong>Tope legal:</strong> Ningún salario podrá considerarse superior a
+                                    <strong>4 veces el salario mínimo diario legal vigente</strong> del sector.
+                                </li>
+                                <li>• <strong>Piso mínimo:</strong> En ningún caso la indemnización será menor al
+                                    equivalente de <strong>15 días de salario</strong>.</li>
+                                <li>• <strong>Exenta de impuestos:</strong> No paga ISSS, AFP ni ISR hasta el tope
+                                    legal.</li>
+                            </ul>
+                        </div>
+
+                        <div
+                            class="p-5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+                            <h4 class="font-bold text-slate-800 dark:text-slate-100 mb-2">Renuncia Voluntaria (Ley
+                                Especial)</h4>
+                            <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 leading-relaxed">
+                                <li>• <strong>Antigüedad mínima:</strong> Aplica al contar con <strong>2 o más
+                                        años</strong> de servicio continuo para el mismo empleador.</li>
+                                <li>• <strong>Fórmula:</strong> 15 días de salario básico por cada año de servicio (y
+                                    proporcional).</li>
+                                <li>• <strong>Tope legal:</strong> Salario máximo de referencia de <strong>2 veces el
+                                        salario mínimo vigente</strong> del sector.</li>
+                                <li>• <strong>Preaviso:</strong> Requiere aviso previo por escrito (15 días para
+                                    trabajadores en general; 30 días para directores, gerentes o administradores).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
             </div>
         </div>
 
